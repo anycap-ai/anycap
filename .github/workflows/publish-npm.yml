@@ -3,6 +3,8 @@ name: Publish npm
 # Synced to the public GitHub repository by scripts/release/sync-skills.sh.
 # Triggered when GitLab CI publishes a GitHub Release, or manually.
 # Uses npm OIDC trusted publishing; no npm token is stored in this workflow.
+# The MCP Registry job uses GitHub Actions OIDC, which grants the
+# io.github.anycap-ai/* namespace without an organization-owner credential.
 
 on:
   release:
@@ -173,4 +175,55 @@ jobs:
           '
 
       - name: Publish main package
-        run: npm publish pkg/ --provenance --access public
+        run: |
+          set -euo pipefail
+          PKG_VERSION=$(node -p "require('./pkg/package.json').version")
+          if npm view "@anycap/cli@${PKG_VERSION}" version 2>/dev/null | grep -q "${PKG_VERSION}"; then
+            echo "@anycap/cli@${PKG_VERSION} already published, skipping."
+            exit 0
+          fi
+          npm publish pkg/ --provenance --access public
+
+  publish-mcp-registry:
+    name: "MCP Registry: io.github.anycap-ai/anycap"
+    needs: [publish-main]
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: "1.8.21"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Render and validate server.json
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          node scripts/release/render-npm-main-package.js npm/anycap pkg "${VERSION}"
+          node scripts/release/validate-mcp-manifest.js pkg/server.json pkg/package.json
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "SERVER_NAME=$(node -p "require('./pkg/server.json').name")" >> "$GITHUB_ENV"
+
+      - name: Skip if this version is already registered
+        id: existing
+        run: |
+          set -euo pipefail
+          ENCODED_NAME=$(node -p "encodeURIComponent(process.env.SERVER_NAME)")
+          URL="https://registry.modelcontextprotocol.io/v0/servers/${ENCODED_NAME}/versions/${VERSION}"
+          if curl -fsS -o /dev/null "$URL"; then
+            echo "${SERVER_NAME}@${VERSION} is already in the MCP Registry, skipping."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish to MCP Registry
+        if: steps.existing.outputs.published != 'true'
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" \
+            | tar xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish pkg/server.json
