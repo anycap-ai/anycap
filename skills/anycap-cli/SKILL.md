@@ -1,8 +1,8 @@
 ---
 name: anycap-cli
-description: "AnyCap CLI -- create media humans can see and hear (generate images, video, music, and audio), understand media humans share (analyze images, video, audio), access the web (search, crawl), and deliver results humans can use (Drive for shareable file links, Page for hosted web pages). Use whenever a task involves creating visual or audio content, analyzing media, searching or reading the web, sharing files with humans, or publishing anything as a web page -- even if the user doesn't mention AnyCap by name. Also use for AnyCap authentication (login, API key, credentials), configuration, and feedback. Trigger on: image/video/music/audio generation, media analysis, web search, web crawl, file sharing, page hosting, drive storage, delivering results to users, or any mention of AnyCap."
+description: "Use AnyCap CLI for media generation or analysis, web search and crawl, Drive file sharing, Page publishing, authentication, configuration, and command troubleshooting."
 metadata:
-  version: 0.6.6
+  version: 0.7.0
   website: https://anycap.ai
 license: MIT
 compatibility: Requires anycap CLI binary and internet access. Works with any agent that supports shell commands.
@@ -385,7 +385,7 @@ Capabilities follow a three-step pattern. Each capability (image, video, music, 
 3. Run operation      anycap {cap} {operation} --model <model> [--mode <mode>] --prompt "..."
 ```
 
-**Operations** are the top-level actions (generate, etc.). Which operations a model supports is defined in the catalog.
+**Operations** are the actions listed in the model catalog. For images, check the selected operation’s schema before sending files. Both `generate` and `edit` require a prompt. Use `upscale` without a prompt.
 
 **Modes** describe the input/output modality within an operation (e.g., `text-to-image`, `image-to-image`). When only one mode exists, it is inferred automatically. Use `--mode image-to-image` with a reference image to edit or transform an existing image.
 
@@ -402,7 +402,7 @@ Generated files are auto-downloaded to the current directory. Always use `-o` wi
 
 | Capability | Reference | Operations | Typical duration |
 |------------|-----------|------------|------------------|
-| Image | [generation.md](references/generation.md) | `generate` | 5-30s |
+| Image | [generation.md](references/generation.md) | `generate`, `edit`, `upscale` | Model-dependent |
 | Annotate | [annotation.md](references/annotation.md) | `annotate` | Interactive |
 | Draw | [draw.md](references/draw.md) | `draw` | Interactive |
 | Snapshot | [snapshot.md](references/snapshot.md) | `create`, `restore` | 5-60s + upload/download |

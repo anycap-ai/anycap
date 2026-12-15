@@ -6,6 +6,7 @@ Generate images from text prompts or transform existing images. The `generate` o
 |------|-------------|
 | `text-to-image` | Generate image from text prompt (default) |
 | `image-to-image` | Transform or edit a reference image |
+| `multi-reference` | Compose a new image from ordered references when the model offers this mode |
 
 When a model supports only one mode, it is inferred automatically. Use `--mode` to explicitly select a mode when the model supports multiple.
 
@@ -79,7 +80,7 @@ The schema response returns an array of schemas, each tagged with its operation 
 List parameter names and types for a specific mode:
 
 ```bash
-anycap image models <model-id> schema --mode image-to-image \
+anycap image models <model-id> schema --operation generate --mode image-to-image \
   | jq -r '.schemas[0].schema.model_params | to_entries[] | "\(.key): \(.value.type)"'
 ```
 
@@ -162,8 +163,30 @@ anycap image generate \
 Key points:
 - Use JSON array syntax `'["path1","path2"]'` -- repeating `--param images=` overwrites rather than appends.
 - Local file paths inside the array are auto-uploaded, same as single-file mode.
-- Not all models support multiple references. Check the model schema (`image models <model> schema --mode image-to-image`) to see if the `images` parameter accepts multiple items.
+- Not all models support multiple references. Check the model schema (`image models <model> schema --operation generate --mode image-to-image`) to see if the `images` parameter accepts multiple items.
 - When a model does not support multiple images, it typically uses only the first image and ignores the rest.
+
+#### Nano Banana 3 composition, editing and upscaling
+
+Check the connected server for `nano-banana-3` and the requested operation. Use `multi-reference` to compose a new scene from 2–14 images. For a targeted edit, put the opaque base image first and supply a same-size binary PNG mask. White pixels mark the area to edit. Black pixels preserve the original. Choose 1K or 2K for a masked edit.
+
+```bash
+anycap image models nano-banana-3 schema --operation generate --mode multi-reference
+anycap image generate --model nano-banana-3 --mode multi-reference \
+  --prompt "Place the cup from the first image on the desk in the second" \
+  --param images='["./cup.png","./desk.png"]' --param format=png -o scene.png
+
+anycap image models nano-banana-3 schema --operation edit
+anycap image edit --model nano-banana-3 --prompt "Paint the mug blue" \
+  --param images=./scene.png --param mask_url=./mask.png \
+  --param resolution=1K --param format=png -o edited.png
+
+anycap image models nano-banana-3 schema --operation upscale
+anycap image upscale --model nano-banana-3 --param images=./edited.png \
+  --param resolution=2K --param format=png -o enlarged.png
+```
+
+For custom dimensions, pass `width` and `height` together and omit `aspect_ratio` and `resolution`. Choose `format=png` with `background=transparent` for transparency. Use `format=svg` to request layers, then check the returned files because the model can return raster previews or fall back to PNG. Use `output_quality` only with `format=jpeg`. Upscaling accepts an image or an ordered array. Omit the prompt, aspect ratio, mask, and custom dimensions for this operation.
 
 #### GPT Image 2.5 and 2.6 controls
 
@@ -309,7 +332,7 @@ anycap image generate \
   -o garden.png
 
 # Check image-to-image parameters
-anycap image models <model-id> schema --mode image-to-image
+anycap image models <model-id> schema --operation generate --mode image-to-image
 
 # Transform an image (image-to-image)
 anycap image generate \
