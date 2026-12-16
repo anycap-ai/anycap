@@ -1,6 +1,6 @@
 {
   "name": "anycap",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Multimodal capabilities for AI agents through the AnyCap CLI.",
   "author": {
     "name": "AnyCap"

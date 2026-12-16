@@ -22,6 +22,8 @@ Returns a list of web search results with title, URL, description, and optionall
 
 ```bash
 anycap search --query "Go programming language"
+anycap search --query "Go programming language" --sources web,news,images --country US --max-results 1 --no-crawl
+anycap search --query "solar power" --sources web --category research --time-range month
 anycap search --query "AI agent framework" --max-results 3
 
 # Fast mode: titles and URLs only (no page content fetching)
@@ -49,15 +51,21 @@ anycap search --query "Go context" | jq -r '.data.results[0].content'
 
 | Flag | Default | Description |
 |------|---------|-------------|
-| `--max-results` | 5 | Max results 1-20 |
-| `--time-range` | | Relative recency filter: `day`, `week`, `month`, `year` |
+| `--max-results` | 5 | Maximum results per source, 1–20 |
+| `--sources` | web | Comma-separated sources, such as `web,news,images` |
+| `--category` | | Use `research`, `pdf`, `developer` or `gov` to filter the web source. For mixed sources, request news through `--sources`. |
+| `--country` | | Two-letter country code |
+| `--time-range` | | Filter the web source by `hour`, `day`, `week`, `month` or `year` |
+| `--crawl-results` | all | Fetch content for a limited number of results. Use this flag or `--no-crawl`. |
 | `--after` | | Only results published after this date (YYYY-MM-DD) |
 | `--before` | | Only results published before this date (YYYY-MM-DD) |
 | `--include` | | Only search within these domains (repeatable) |
 | `--exclude` | | Exclude these domains from results (repeatable) |
 | `--no-crawl` | false | Skip full content crawling, return titles/URLs/descriptions only |
 
-### Date Filtering: --time-range vs --after/--before
+Precise dates, partial crawling and simultaneous `--include` and `--exclude` use a separate search backend. Omit `--sources`, `--category` and `--country` for those queries.
+
+### Date filtering
 
 These are two different mechanisms and should not be combined:
 
@@ -98,9 +106,27 @@ The `published_at` field in results is reliably populated when using `--after`/`
 | `data.results[].title` | string | Page title |
 | `data.results[].url` | string | Page URL |
 | `data.results[].description` | string | Short description/snippet (may be empty for some results) |
-| `data.results[].content` | string | Full page content in markdown. Empty string when `--no-crawl` is used. |
+| `data.results[].source` | string | Source when available. For image results `url` points to the page containing the image. |
+| `data.results[].images` | array | Image URLs when available. Width and height may appear in `image_width` and `image_height`. |
+| `data.results[].content` | string | Optional Markdown page content. Omitted when unavailable. |
 | `data.results[].published_at` | string | Publication date (reliably set with `--after`/`--before`; may be empty otherwise) |
 | `data.credit_cost` | int | Credits consumed (always 1) |
+
+## Alexandria queries
+
+Use `anycap alexandria --help` for the call shape. Select one provider and one enabled tool. Pass a JSON object with that tool's exact parameter names. Access depends on the configured data source.
+
+```bash
+anycap alexandria --provider dataforseo --capability keywords/search-volume \
+  --options '{"keywords":["team workspace"],"location_code":2840,"language_code":"en"}' \
+  | jq '.data.result[] | {keyword, search_volume}'
+
+anycap alexandria --provider cloro --capability answers/chatgpt \
+  --options '{"prompt":"Which tools help remote teams?","country":"US","include":{"searchQueries":true}}' \
+  | jq '.data.result | {text, sources, searchQueries}'
+```
+
+A null search volume means the value is unavailable. Keep the provider, market and query with your results. For AI answers, the sources describe that specific response. One response cannot establish a recommendation rate. Check `.data.credit_cost` for the actual charge. If a call times out, keep its request and task IDs and avoid resubmitting automatically.
 
 ## Grounding Search (--prompt)
 
@@ -206,7 +232,7 @@ Common error codes: `INSUFFICIENT_CREDIT`, `RATE_LIMITED`, `FEATURE_DISABLED`, `
 
 ## Limitations
 
-- General search returns up to 20 results maximum.
+- General search returns up to 20 results per requested source.
 - By default, general search crawls every result page for full content. Use `--no-crawl` if you only need titles and URLs.
 - Grounding search may return `search_metadata: null` if the model decides the question does not need web search.
 - Very large page content in results may be truncated by the upstream provider.

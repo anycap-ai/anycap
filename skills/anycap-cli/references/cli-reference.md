@@ -272,16 +272,18 @@ recursively, uploads authorized files, and sends only AnyCap upload references
 to the generation API. It does not encode the image into a protocol frame or
 expose local paths, storage keys, or presigned upload URLs in the result.
 
-### Tool inventory (23)
+### Tool inventory
+
+Check `tools/list` for the installed version and exact parameters.
 
 | Group | Tools | What they do |
 |---|---|---|
 | Local auth (4) | `anycap_auth_status`, `anycap_login`, `anycap_login_poll`, `anycap_logout` | Inspect shared auth, complete device login, and clear persistent local credentials |
 | Status/discovery (3) | `anycap_status`, `anycap_list_models`, `anycap_model_schema` | Check account/server state and discover current model contracts |
 | Image (4) | `anycap_image_generate`, `anycap_image_edit`, `anycap_image_upscale`, `anycap_image_read` | Generate, edit, upscale, and understand images |
-| Video (2) | `anycap_video_generate`, `anycap_video_read` | Generate and understand videos |
+| Video (3) | `anycap_video_generate`, `anycap_video_task_get`, `anycap_video_read` | Submit and poll video generation or analyze a video |
 | Music/audio (2) | `anycap_music_generate`, `anycap_audio_read` | Generate music and analyze/transcribe audio |
-| Web (2) | `anycap_web_search`, `anycap_web_crawl` | General/grounding search and page-to-Markdown crawl |
+| Web (5) | `anycap_web_search`, `anycap_web_crawl`, `anycap_web_map`, `anycap_web_site_crawl`, `anycap_web_alexandria` | Search, read a single page, discover links, crawl multiple pages and query structured data |
 | Drive read-only (3) | `anycap_drive_list`, `anycap_drive_get`, `anycap_drive_resolve_path` | List and resolve Drive nodes without mutation |
 | Page read-only (3) | `anycap_page_list`, `anycap_page_get`, `anycap_page_versions` | Inspect Page sites and versions without mutation |
 

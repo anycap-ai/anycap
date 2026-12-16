@@ -2,7 +2,7 @@
 name: anycap-cli
 description: "Use AnyCap CLI for media generation or analysis, web search and crawl, Drive file sharing, Page publishing, authentication, configuration, and command troubleshooting."
 metadata:
-  version: 0.7.0
+  version: 0.8.0
   website: https://anycap.ai
 license: MIT
 compatibility: Requires anycap CLI binary and internet access. Works with any agent that supports shell commands.
@@ -133,9 +133,7 @@ installed version before configuration:
 anycap mcp --help
 ```
 
-The current command exposes 23 tools: four explicit local authentication tools
-and 19 business tools. Existing CLI login state is shared. MCP login never runs
-at startup; use `anycap_auth_status`, `anycap_login`, and
+Use `tools/list` for the installed tool set and current input schemas. MCP shares the CLI login state. For authentication, use `anycap_auth_status`, `anycap_login`, and
 `anycap_login_poll` when authentication is needed inside the MCP session.
 
 Local image, video, and audio paths require an allowed root. Pass repeatable
@@ -449,8 +447,7 @@ For social video links, reuse an available video source first, then try at most 
 **Social media lookup** -- retrieve account profiles and known content, list account content, or search supported platforms.
 Read [references/social.md](references/social.md) for supported inputs, structured results, and the fallback from a social page to video analysis.
 
-**Web Search** -- search the web with general search or LLM grounding search.
-Read [references/search.md](references/search.md) when you need to search the web, find information, or get a grounded LLM answer with citations.
+**Web search and data queries**. See [references/search.md](references/search.md) for web, news and image search, grounded answers, and Alexandria queries for AI answers and SEO data.
 
 ```bash
 # General search -- list of results with full page content (1 credit)
@@ -460,12 +457,12 @@ anycap search --query "Go programming language" | jq -r '.data.results[] | "\(.t
 anycap search --prompt "What is context engineering?" | jq -r '.data.content'
 ```
 
-**Web Crawl** -- convert any web page to clean Markdown.
-Read [references/crawl.md](references/crawl.md) when you need to read a specific web page, extract article content, or get structured text from a URL.
+**Page and site reading**. Use `crawl` for one page, `map` to find links, and `site-crawl` to follow links within a page budget. See [references/crawl.md](references/crawl.md) for formats, paths and depth limits.
 
 ```bash
-# Crawl a web page to Markdown (1 credit)
 anycap crawl https://example.com | jq -r '.data.markdown'
+anycap map https://go.dev --query docs --max-results 5 | jq -r '.data.links[].url'
+anycap site-crawl https://go.dev/doc/ --max-pages 2 | jq -r '.data.pages[].markdown'
 ```
 
 Use `anycap feedback --type feature` to request prioritization when a needed

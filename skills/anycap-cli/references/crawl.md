@@ -1,99 +1,40 @@
-# Web Crawl
+# Read a page or explore a site
 
-Convert any web page to clean Markdown with title extraction. Useful for reading documentation, extracting article content, or getting structured text from a URL.
+Use `anycap crawl` for a known page, `anycap map` to discover URLs, or `anycap site-crawl` to follow links and collect Markdown. For topic search and structured data, see [search.md](search.md).
 
-## Quick Reference
-
-| I want to... | Command | Credits |
-|---|---|---|
-| Read a web page as markdown | `anycap crawl <url>` | 1 |
-| Get just the page title | `anycap crawl <url> \| jq -r '.data.title'` | 1 |
-| Get just the markdown content | `anycap crawl <url> \| jq -r '.data.markdown'` | 1 |
-| Find pages first, then read | Use `anycap search` first, then `crawl` specific URLs | 1+1 |
-
-## Command
+## Read a single page
 
 ```bash
-anycap crawl <url>
+anycap crawl https://example.com | jq -r '.data.markdown'
+anycap crawl https://example.com --formats markdown,links | jq '.data | {title, status_code, links}'
+anycap scrape https://go.dev/doc/ --formats html --include-tag main --exclude-tag nav
 ```
 
-Single argument: the URL to crawl. No flags needed.
+`scrape` is an alias for `crawl`. Both read one page. The default keeps the main content. Set `--only-main-content=false` to include navigation and other page elements. For a dynamically rendered page, try `--wait-for 1500` to wait 1.5 seconds or `--mobile` to use a mobile viewport.
 
-## Examples
+Use `--formats` to select fields. Include `markdown` explicitly if you need it alongside other formats. The `rawHtml` format returns `.data.raw_html`. Both screenshot formats use `.data.screenshot`. Check `anycap crawl --help` for the available options.
+
+Inspect `.data.status_code` when present. A target page can return a 403 or 404 document even when the reading operation succeeds.
+
+## Find links before reading pages
 
 ```bash
-# Crawl a page (returns title + markdown + url)
-anycap crawl https://go.dev
-
-# Extract just the markdown content
-anycap crawl https://docs.go.dev/ref/spec | jq -r '.data.markdown'
-
-# Get the page title
-anycap crawl https://go.dev | jq -r '.data.title'
-
-# Crawl documentation
-anycap crawl https://docs.python.org/3/library/asyncio.html | jq -r '.data.markdown'
+anycap map https://go.dev --query docs --max-results 5 | jq -r '.data.links[].url'
+anycap map https://go.dev --sitemap only --max-results 20 --include-subdomains=false
 ```
 
-## Response Format
+`--query` ranks the links by relevance. Results can include a title and description. A successful lookup with no matches returns an empty array. Specify `--max-results` to keep the response small.
 
-```json
-{
-  "status": "success",
-  "data": {
-    "url": "https://go.dev",
-    "title": "The Go Programming Language",
-    "markdown": "# The Go Programming Language\n\nBuild simple, secure, scalable systems...",
-    "credit_cost": 1
-  },
-  "request_id": "trc_abc123"
-}
+## Collect a bounded set of pages
+
+```bash
+anycap site-crawl https://go.dev/doc/ --max-pages 2 --max-discovery-depth 1 \
+  --include-path '^/doc/' --exclude-path '^/doc/archive/' \
+  | jq '.data | {completed, total, pages: [.pages[] | {url, title, markdown}]}'
 ```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `data.url` | string | The URL that was crawled |
-| `data.title` | string | Page title extracted from metadata (may be empty if unavailable) |
-| `data.markdown` | string | Page content converted to Markdown |
-| `data.credit_cost` | int | Credits consumed (always 1) |
+Start with a small `--max-pages` budget. The default is one page and the maximum is 100. Path filters are repeatable. Both `map` and `site-crawl` accept `--sitemap include|skip|only`, `--include-subdomains` and `--ignore-query-parameters`.
 
-## Error Responses
+The command waits while the server polls a single upstream job. Read `.data.pages` for the documents and `.data.completed` and `.data.total` for progress counts. The number of usable documents can differ from those counts. If the job times out, keep its request and task IDs. A second invocation starts another job and can incur another charge.
 
-```json
-{"error": "missing_input", "message": "url is required", "request_id": "trc_abc123"}
-```
-
-```json
-{"error": "INSUFFICIENT_CREDIT", "message": "insufficient credit", "request_id": "trc_abc123"}
-```
-
-Common error codes: `INSUFFICIENT_CREDIT`, `RATE_LIMITED`, `FEATURE_DISABLED`, `missing_input`, `auth_invalid`.
-
-## jq Patterns
-
-| Pattern | Purpose |
-|---------|---------|
-| `jq -r '.data.markdown'` | Get page content as Markdown |
-| `jq -r '.data.title'` | Get page title |
-| `jq -r '.data.url'` | Get the crawled URL |
-| `jq -r '.data.credit_cost'` | Check credit cost |
-| `jq -r '.request_id'` | Get request ID for feedback |
-
-## When to Use Crawl vs Search
-
-| Scenario | Use | Why |
-|----------|-----|-----|
-| Read a specific known URL | `anycap crawl <url>` | Direct page-to-markdown |
-| Read documentation from a URL | `anycap crawl <docs-url>` | Clean markdown extraction |
-| Find pages on a topic | `anycap search --query` | Search first, then crawl selectively |
-| Get a quick answer to a question | `anycap search --prompt` | LLM synthesizes from web data |
-| Download a binary file | Use other download tools | Crawl is for HTML pages only |
-
-## Limitations
-
-- The crawler extracts main content and strips navigation, ads, and boilerplate.
-- Output is Markdown, not raw HTML.
-- Very large pages may be truncated by the upstream provider.
-- JavaScript-rendered content (SPAs) may not be fully captured; the crawler processes the initial HTML response.
-- Paywalled or login-protected pages will return only the publicly accessible content.
-- Binary files (PDFs, images, archives) are not supported; use appropriate download tools instead.
+Use `.data.credit_cost` to check the charge and `.request_id` to identify the call.

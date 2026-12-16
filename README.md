@@ -126,6 +126,96 @@ Other task-oriented guides cover [image-to-video](https://docs.anycap.ai/guides/
 
 ## Discover live capabilities
 
+<!-- anycap-models:start -->
+Browse [45 models](https://anycap.ai/models) in the public catalog. Check your account’s available models with the commands below.
+
+<details>
+<summary>Image (18)</summary>
+
+Run `anycap image models` to check availability. Entries are ordered by date added, newest first.
+
+| Model | CLI ID | Modes |
+| --- | --- | --- |
+| [Nano Banana 3](https://anycap.ai/capabilities/image-generation) | `nano-banana-3` | text-to-image, image-to-image, multi-reference |
+| [GPT Image 2.6 Flare](https://anycap.ai/capabilities/image-generation) | `gpt-image-2.6-flare` | text-to-image, image-to-image |
+| [GPT Image 2.6 Sunburst](https://anycap.ai/capabilities/image-generation) | `gpt-image-2.6-sunburst` | text-to-image, image-to-image |
+| [Seedream 5.5](https://anycap.ai/capabilities/image-generation) | `seedream-5.5` | text-to-image, image-to-image |
+| [Seedream 5.5 Multi-Reference](https://anycap.ai/capabilities/image-generation) | `seedream-5.5-multi-ref` | image-to-image |
+| [GPT Image 2.5 Flare](https://anycap.ai/models/gpt-image-2-5) | `gpt-image-2.5-flare` | text-to-image, image-to-image |
+| [GPT Image 2.5 Sunburst](https://anycap.ai/models/gpt-image-2-5) | `gpt-image-2.5-sunburst` | text-to-image, image-to-image |
+| [Nano Banana 2.1](https://anycap.ai/capabilities/image-generation) | `nano-banana-2.1` | text-to-image, image-to-image |
+| [Seedream 5 Pro](https://anycap.ai/capabilities/image-generation) | `seedream-5-pro` | text-to-image, image-to-image |
+| [Seedream 5 Pro Multi-Reference](https://anycap.ai/capabilities/image-generation) | `seedream-5-pro-multi-ref` | image-to-image |
+| [Nano Banana 2 Lite](https://anycap.ai/capabilities/image-generation) | `nano-banana-lite` | text-to-image, image-to-image |
+| [FLUX.1 Kontext Max](https://anycap.ai/models/flux-kontext-max) | `flux-kontext-max` | text-to-image, image-to-image |
+| [GPT Image 2](https://anycap.ai/models/gpt-image-2) | `gpt-image-2` | text-to-image, image-to-image |
+| [Qwen Image](https://anycap.ai/models/qwen-image) | `qwen-image` | text-to-image, image-to-image |
+| [Nano Banana 2](https://anycap.ai/models/nano-banana-2) | `nano-banana-2` | text-to-image, image-to-image |
+| [Nano Banana Pro](https://anycap.ai/models/nano-banana-pro) | `nano-banana-pro` | text-to-image, image-to-image |
+| [Seedream 4.5](https://anycap.ai/models/seedream-4-5) | `seedream-4.5` | text-to-image, image-to-image |
+| [Seedream 5](https://anycap.ai/models/seedream-5) | `seedream-5` | text-to-image, image-to-image |
+
+</details>
+
+<details>
+<summary>Video (20)</summary>
+
+Run `anycap video models` to check availability. Entries are ordered by date added, newest first.
+
+| Model | CLI ID | Modes |
+| --- | --- | --- |
+| [HappyWan](https://anycap.ai/capabilities/video-generation) | `happywan` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [HappyWan Prime](https://anycap.ai/capabilities/video-generation) | `happywan-prime` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [Seedance 2.5 Flash](https://anycap.ai/capabilities/video-generation) | `seedance-2.5-flash` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [Kling 4.0](https://anycap.ai/capabilities/video-generation) | `kling-4.0` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [MiniMax H3 Max](https://anycap.ai/capabilities/video-generation) | `minimax-h3-max` | text-to-video, image-to-video, first-last-frame-to-video |
+| [Seedance 2.5](https://anycap.ai/models/seedance-2-5) | `seedance-2.5` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [MiniMax H3](https://anycap.ai/models/minimax-h3) | `minimax-h3` | text-to-video, image-to-video, multi-modal-reference |
+| [Kling 3.0 Motion Control](https://anycap.ai/models/kling-3-motion-control) | `kling-3-motion-control` | motion-control |
+| [Seedance 2.0 Mini](https://anycap.ai/capabilities/video-generation) | `seedance-2-mini` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [Gemini Omni Flash Preview](https://anycap.ai/models/gemini-omni-flash-preview) | `gemini-omni-flash-preview` | edit-video |
+| [Kling 3.0 Omni](https://anycap.ai/capabilities/video-generation) | `kling-3.0-omni` | text-to-video, image-to-video, multi-shot-video |
+| [Hailuo 2.3](https://anycap.ai/models/hailuo-2-3) | `hailuo-2.3` | text-to-video, image-to-video |
+| [Kling O1](https://anycap.ai/models/kling-o1) | `kling-o1` | image-to-video |
+| [Seedance 2.0](https://anycap.ai/models/seedance-2) | `seedance-2` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
+| [Seedance 2.0 Fast](https://anycap.ai/models/seedance-2-fast) | `seedance-2-fast` | text-to-video, image-to-video, multi-modal-reference |
+| [Sora 2 Pro](https://anycap.ai/models/sora-2-pro) | `sora-2-pro` | text-to-video, image-to-video |
+| [Veo 3.1 Fast](https://anycap.ai/models/veo-3-1-fast) | `veo-3.1-fast` | text-to-video, image-to-video |
+| [Kling 3.0](https://anycap.ai/models/kling-3-0) | `kling-3.0` | text-to-video, image-to-video, first-last-frame-to-video, multi-shot-video |
+| [Seedance 1.5 Pro](https://anycap.ai/models/seedance-1-5-pro) | `seedance-1.5-pro` | text-to-video, image-to-video |
+| [Veo 3.1](https://anycap.ai/models/veo-3-1) | `veo-3.1` | text-to-video, image-to-video |
+
+</details>
+
+<details>
+<summary>Music (5)</summary>
+
+Run `anycap music models` to check availability. Entries are ordered by date added, newest first.
+
+| Model | CLI ID | Modes |
+| --- | --- | --- |
+| [Suno V6](https://anycap.ai/models/suno-v6) | `suno-v6` | text-to-music |
+| [Mureka V8](https://anycap.ai/models/mureka-v8) | `mureka-v8` | text-to-music |
+| [Suno V5.5](https://anycap.ai/models/suno-v5-5) | `suno-v5.5` | text-to-music |
+| [ElevenLabs Music](https://anycap.ai/models/elevenlabs-music) | `elevanlabs-music` | text-to-music |
+| [Suno V5](https://anycap.ai/models/suno-v5) | `suno-v5` | text-to-music |
+
+</details>
+
+<details>
+<summary>Audio (2)</summary>
+
+Run `anycap audio models` to check availability. Entries are ordered by date added, newest first.
+
+| Model | CLI ID | Modes |
+| --- | --- | --- |
+| [Seed Audio 1.5](https://anycap.ai/capabilities/audio-generation) | `seed-audio-1.5` | text-to-audio, audio-to-audio, image-to-audio |
+| [Doubao Seed Audio 1.0](https://anycap.ai/capabilities/audio-generation) | `doubao-seed-audio-1-0` | text-to-audio, audio-to-audio, image-to-audio |
+
+</details>
+
+<!-- anycap-models:end -->
+
 Model availability and input schemas change. Query the installed CLI instead of copying
 model IDs or parameters from an old example:
 
