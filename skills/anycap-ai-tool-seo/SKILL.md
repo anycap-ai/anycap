@@ -2,7 +2,7 @@
 name: anycap-ai-tool-seo
 description: "Audit and plan organic search for AI tool, SaaS, and product-led websites. Use for Search Console diagnosis, existing-page optimization, search intent and page ownership, technical indexing, content briefs, international SEO, citations, or programmatic SEO. Start with measured visibility and existing URLs before recommending new pages."
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   website: https://anycap.ai
 license: MIT
 compatibility: Works with a browser, SEO platform, or local site data. AnyCap CLI is an optional web research tool, not an SEO prerequisite.
@@ -49,6 +49,8 @@ Read [framework.md](references/framework.md), [page-planning.md](references/page
 - Deliver a concise evidence table: query/task, current owner, GSC status/date, SERP finding, action (fix/update/consolidate/new/wait), priority, and measurement plan. Add page briefs only for justified new or substantial rewrite work.
 
 ## Optional AnyCap commands
+
+For a domain comparison or a review of saved Alexandria results, use `anycap-seo-research` when available. Reuse the same samples for planning and page checks.
 
 For web research when the CLI is available, consult the `anycap-cli` skill for syntax and current behavior:
 

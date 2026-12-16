@@ -2,7 +2,7 @@
 name: anycap-deepresearch
 description: "Conduct multi-source web research and produce cited reports for market, competitor, technology, or literature studies. Use for research synthesis; not internal SQL metrics or routine service troubleshooting."
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   website: https://anycap.ai/skills/anycap-deepresearch
 license: MIT
 compatibility: Requires anycap CLI (authenticated). Works with any agent that supports shell commands.

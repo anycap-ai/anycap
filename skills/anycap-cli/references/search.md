@@ -126,7 +126,9 @@ anycap alexandria --provider cloro --capability answers/chatgpt \
   | jq '.data.result | {text, sources, searchQueries}'
 ```
 
-A null search volume means the value is unavailable. Keep the provider, market and query with your results. For AI answers, the sources describe that specific response. One response cannot establish a recommendation rate. Check `.data.credit_cost` for the actual charge. If a call times out, keep its request and task IDs and avoid resubmitting automatically.
+A null search volume means the value is unavailable. Keep the provider, market and query with your results. For AI answers, the sources describe that specific response. One response cannot establish a recommendation rate. Check `.data.credit_cost` for the actual charge.
+
+For all Cloro and DataForSEO tools, the server submits one asynchronous job and polls for the result. Allow up to five minutes. The CLI waits for the final result. If a call times out, keep its request and task IDs and avoid resubmitting automatically.
 
 ## Grounding Search (--prompt)
 

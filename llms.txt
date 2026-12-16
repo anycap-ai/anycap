@@ -29,6 +29,24 @@ npx -y skills add anycap-ai/anycap -s '*' -g -y
 
 Restart the agent session if needed. For MCP clients, follow the [stdio setup guide](https://github.com/anycap-ai/anycap/blob/main/llms-install.md).
 
+## Research the web
+
+Check `anycap search --help` for the options in your installed CLI. The following examples use credits. Run only the requests needed for the task.
+
+```bash
+# Find up to three results per source without fetching page text.
+anycap search --query "reading lamp" --sources web,news,images --max-results 3 --no-crawl
+
+# Read one page, discover links or collect a few documents from a section.
+anycap crawl https://go.dev/doc/ --formats markdown,links
+anycap map https://go.dev --query docs --max-results 5
+anycap site-crawl https://go.dev/doc/ --include-path '^/doc/' --max-pages 5
+```
+
+For an answer with citations, use `anycap search --prompt` with a question. For keyword data or AI answers from a specific provider, inspect `anycap alexandria --help`. Check the [search reference](https://github.com/anycap-ai/anycap/blob/main/skills/anycap-cli/references/search.md) for supported filters and response fields.
+
+For competitor comparisons and site audits, use the [SEO Research skill](https://github.com/anycap-ai/anycap/blob/main/skills/anycap-seo-research/SKILL.md). It can also analyze saved Alexandria responses offline.
+
 ## Find a model and inspect its inputs
 
 Browse the [public model catalog](https://anycap.ai/models). For the current account, list models in the relevant category.
@@ -48,6 +66,8 @@ anycap image models <model-id> schema --operation <operation> --mode <mode>
 ```
 
 Omit --mode for operations without modes. Check the selected schema for required files, supported options, and limits. Listing models and inspecting schemas does not start a generation job.
+
+For [video generation](https://github.com/anycap-ai/anycap/blob/main/skills/anycap-cli/references/video-generation.md), check whether the selected model supports keyframes or drafts. Keep the successful draft’s `task_id` and check `draft_expires_at` when present. Finishing a draft is a separate paid request.
 
 ## Updates and help
 

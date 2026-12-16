@@ -114,7 +114,7 @@ file access.
 | --- | --- |
 | **Create** | Generate and edit [images](https://anycap.ai/capabilities/image-generation), generate [video](https://anycap.ai/capabilities/video-generation), compose [music](https://anycap.ai/capabilities/music-generation), and create audio scenes. |
 | **Understand** | Read screenshots, compare [images](https://anycap.ai/capabilities/image-understanding), summarize [video](https://anycap.ai/capabilities/video-analysis), and transcribe or analyze [audio](https://anycap.ai/capabilities/audio-understanding). |
-| **Research** | [Search the live web](https://anycap.ai/capabilities/web-search) and [crawl pages](https://anycap.ai/capabilities/web-crawl) into Markdown. |
+| **Research** | [Search web pages, news and images](https://anycap.ai/capabilities/web-search), [map a site or collect pages](https://anycap.ai/capabilities/web-crawl), and [compare keywords or audit a site](skills/anycap-seo-research/SKILL.md). [CLI examples](skills/anycap-cli/references/search.md) |
 | **Collaborate** | Gather visual annotations and work with shared drawing surfaces. |
 | **Deliver** | [Upload and share files](https://anycap.ai/capabilities/drive), publish static sites, and create project snapshots. |
 
@@ -127,7 +127,7 @@ Other task-oriented guides cover [image-to-video](https://docs.anycap.ai/guides/
 ## Discover live capabilities
 
 <!-- anycap-models:start -->
-Browse [45 models](https://anycap.ai/models) in the public catalog. Check your account’s available models with the commands below.
+Browse [46 models](https://anycap.ai/models) in the public catalog. Check your account’s available models with the commands below.
 
 <details>
 <summary>Image (18)</summary>
@@ -158,12 +158,13 @@ Run `anycap image models` to check availability. Entries are ordered by date add
 </details>
 
 <details>
-<summary>Video (20)</summary>
+<summary>Video (21)</summary>
 
 Run `anycap video models` to check availability. Entries are ordered by date added, newest first.
 
 | Model | CLI ID | Modes |
 | --- | --- | --- |
+| [Kling 4.5 Preview](https://anycap.ai/capabilities/video-generation) | `kling-4.5-preview` | text-to-video, image-to-video, first-last-frame-to-video |
 | [HappyWan](https://anycap.ai/capabilities/video-generation) | `happywan` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
 | [HappyWan Prime](https://anycap.ai/capabilities/video-generation) | `happywan-prime` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
 | [Seedance 2.5 Flash](https://anycap.ai/capabilities/video-generation) | `seedance-2.5-flash` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |

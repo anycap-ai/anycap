@@ -2,7 +2,7 @@
 name: anycap-blog-production
 description: "Turn user-provided data, notes, research, product facts, or structured inputs into AnyCap-style blog posts and then enrich those posts with first-party evidence blocks when needed. Use when a user wants a blog, article, tutorial, learn page, or SEO content draft written in the tone of the AnyCap website. Best fit when the input is data-first rather than prose-first: spreadsheets, JSON, bullets, notes, source URLs, benchmarks, product facts, or rough research. Trigger on: write blog from data, turn notes into article, blog drafting, article production, learn page drafting, SEO article in AnyCap tone, or requests to convert structured inputs into publish-ready content."
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   website: https://anycap.ai
   compatibility: Requires anycap CLI binary and internet access. Best for AnyCap website content, especially blog, learn, guide, glossary, and landing-page style articles authored from structured inputs.
 license: MIT
@@ -19,7 +19,7 @@ Use this skill when the user provides facts, notes, examples, benchmarks, produc
 3. decide whether the article needs first-party evidence blocks
 4. add AnyCap-generated visuals only when they materially improve the page
 
-This skill is about **blog production workflow**. For raw CLI syntax, authentication, and command behavior, read the `anycap-cli` skill. For broader search-intent planning, read the `anycap-ai-tool-seo` skill.
+This skill covers **blog production**. For CLI syntax, authentication and command behavior, read the `anycap-cli` skill. For search intent and page planning, read `anycap-ai-tool-seo`. For competitor keywords or existing page checks, use `anycap-seo-research` when available.
 
 Read these reference files before drafting:
 - [voice.md](references/voice.md)

@@ -2,7 +2,7 @@
 name: anycap-human-interaction
 description: "Collect human feedback on images, web pages, video, or audio through annotation and screen recording; create or iterate on whiteboard diagrams. Use when visual feedback or collaborative diagramming is needed."
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   website: https://anycap.ai
 license: MIT
 compatibility: Requires anycap CLI binary and internet access. Works with any agent that supports shell commands.

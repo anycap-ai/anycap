@@ -44,6 +44,7 @@ Models support different **modes** -- each mode represents a distinct input/outp
 |------|-------------|
 | `text-to-video` | Generate video from text prompt |
 | `image-to-video` | Animate a reference image into video |
+| `first-last-frame-to-video` | Animate between a starting image and an ending image |
 | `edit-video` | Edit an existing video with text instructions |
 | `motion-control` | Animate a character image using motion from a reference video |
 
@@ -246,6 +247,36 @@ anycap video generate \
   --model <model-id> \
   -o logo-animation.mp4
 ```
+
+### Kling 4.5 Preview drafts and keyframes
+
+Check the selected mode's schema for duration and resolution. Omit
+`prompt_mode` for the default `director` behavior. Use `precision` only when
+the provider has enabled that option for the account.
+Text generation requires a prompt. With `image-to-video`, supply `first_frame`
+and optionally `last_frame`. A last frame on its own is unsupported. With
+`first-last-frame-to-video`, supply both frames.
+For either frame mode, the prompt is optional and the input determines the
+aspect ratio. Omit `aspect_ratio`.
+
+```bash
+anycap video models kling-4.5-preview schema --mode image-to-video
+anycap video generate --model kling-4.5-preview --mode image-to-video \
+  --param first_frame=./start.png --param duration=5 --param draft=true -o draft.mp4
+```
+
+`draft=true` or `resolution=480p` requests a draft. Keep the successful AnyCap
+`task_id`. If present, `draft_expires_at` is the expiry time in Unix milliseconds.
+To finish the reviewed draft, set `DRAFT_TASK_ID` to that ID and submit a new
+request with only the model and source ID. This 1080p render is billed separately.
+
+```bash
+anycap video generate --model kling-4.5-preview \
+  --param "source_task_id=$DRAFT_TASK_ID" -o final.mp4
+```
+
+To generate at 1080p directly, pass `--param resolution=1080p` with the
+original prompt or frames and omit the draft and source parameters.
 
 ### Flags
 

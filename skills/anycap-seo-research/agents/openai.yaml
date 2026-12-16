@@ -1,0 +1,4 @@
+interface:
+  display_name: "AnyCap SEO Research"
+  short_description: "Compare keyword opportunities and audit existing pages"
+  default_prompt: "Use $anycap-seo-research to compare competitor keywords, check our existing pages and prioritize changes for our market."

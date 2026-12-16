@@ -2,7 +2,7 @@
 name: anycap-cli
 description: "Use AnyCap CLI for media generation or analysis, web search and crawl, Drive file sharing, Page publishing, authentication, configuration, and command troubleshooting."
 metadata:
-  version: 0.8.0
+  version: 0.9.0
   website: https://anycap.ai
 license: MIT
 compatibility: Requires anycap CLI binary and internet access. Works with any agent that supports shell commands.
