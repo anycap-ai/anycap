@@ -164,7 +164,13 @@ Task error codes are stable AnyCap codes, independent of the upstream provider:
 | `VIDEO_INSUFFICIENT_CREDIT` | Ask the user to resolve credit availability |
 | `VIDEO_BILLING_UNCERTAIN` | Do not resubmit automatically; surface for support/reconciliation |
 | `VIDEO_RETRY_REQUIRED` | Ask the user whether to create a new task; never resubmit automatically |
+| `VIDEO_ARTIFACT_TOO_LARGE` | Generation finished. Report the output size when supplied and the delivery limit in bytes from `details`. Keep the task ID for support. |
+| `VIDEO_ARTIFACT_SOURCE_UNAVAILABLE` | The generated output could not be fetched from its source. Keep the task ID for support. |
+| `VIDEO_ARTIFACT_REJECTED` | Transfer of the generated output was rejected. Keep the task ID for support. |
+| `VIDEO_ARTIFACT_PUBLISH_FAILED` | Automatic delivery retries have ended. Keep the task ID for support. |
 | `VIDEO_INTERNAL_ERROR` | Report the task ID for diagnosis |
+
+For these four terminal publication errors, stop polling and honor `retry_same_request: false`. Do not start another generation automatically. A local wait timeout while the task is still `publishing` can be resumed with the same task ID.
 
 **Best practice:** Always use `-o` with a descriptive filename derived from the prompt context (e.g., `-o ocean-waves.mp4`). Without `-o`, the file gets a generic timestamped name like `video_20260327_103000.mp4`.
 

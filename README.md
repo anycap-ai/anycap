@@ -127,7 +127,7 @@ Other task-oriented guides cover [image-to-video](https://docs.anycap.ai/guides/
 ## Discover live capabilities
 
 <!-- anycap-models:start -->
-Browse [46 models](https://anycap.ai/models) in the public catalog. Check your account’s available models with the commands below.
+Browse [44 models](https://anycap.ai/models) in the public catalog. Check your account’s available models with the commands below.
 
 <details>
 <summary>Image (18)</summary>
@@ -158,7 +158,7 @@ Run `anycap image models` to check availability. Entries are ordered by date add
 </details>
 
 <details>
-<summary>Video (21)</summary>
+<summary>Video (19)</summary>
 
 Run `anycap video models` to check availability. Entries are ordered by date added, newest first.
 
@@ -180,10 +180,8 @@ Run `anycap video models` to check availability. Entries are ordered by date add
 | [Kling O1](https://anycap.ai/models/kling-o1) | `kling-o1` | image-to-video |
 | [Seedance 2.0](https://anycap.ai/models/seedance-2) | `seedance-2` | text-to-video, image-to-video, first-last-frame-to-video, multi-modal-reference, edit-video |
 | [Seedance 2.0 Fast](https://anycap.ai/models/seedance-2-fast) | `seedance-2-fast` | text-to-video, image-to-video, multi-modal-reference |
-| [Sora 2 Pro](https://anycap.ai/models/sora-2-pro) | `sora-2-pro` | text-to-video, image-to-video |
 | [Veo 3.1 Fast](https://anycap.ai/models/veo-3-1-fast) | `veo-3.1-fast` | text-to-video, image-to-video |
 | [Kling 3.0](https://anycap.ai/models/kling-3-0) | `kling-3.0` | text-to-video, image-to-video, first-last-frame-to-video, multi-shot-video |
-| [Seedance 1.5 Pro](https://anycap.ai/models/seedance-1-5-pro) | `seedance-1.5-pro` | text-to-video, image-to-video |
 | [Veo 3.1](https://anycap.ai/models/veo-3-1) | `veo-3.1` | text-to-video, image-to-video |
 
 </details>

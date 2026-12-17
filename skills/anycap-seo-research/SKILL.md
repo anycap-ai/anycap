@@ -2,7 +2,7 @@
 name: anycap-seo-research
 description: "Use AnyCap and Firecrawl to research competitor keywords, organic rankings, traffic estimates and opportunities, or audit existing pages for indexing, content and internal linking issues. Use for domain comparisons, SEO audits, 競品關鍵詞調研, 竞品关键词分析, 網站 SEO 健檢 and 网站收录排查. Supports offline replay of saved AnyCap Alexandria results."
 metadata:
-  version: 0.9.0
+  version: 0.9.1
   website: https://anycap.ai
 license: MIT
 ---

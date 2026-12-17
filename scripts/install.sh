@@ -11,7 +11,7 @@
 #   ANYCAP_NO_MODIFY_PATH  Set to 1 to skip shell profile modification.
 #
 # Platforms: macOS, Linux, Windows (Git Bash / MSYS2 / Cygwin)
-# Requirements: curl or wget, tar (+ unzip on Windows), uname
+# Requirements: curl or wget, uname, tar (on Windows, unzip or built-in tar.exe)
 #
 # This script is MIT licensed. https://github.com/anycap-ai/anycap
 
@@ -174,7 +174,14 @@ download_and_install() {
       unzip -o -j "${tmpdir}/${archive}" "${bin_name}" -d "${tmpdir}/" > /dev/null \
         || abort "Failed to extract archive"
     else
-      abort "unzip is required to extract on Windows. Install it via: pacman -S unzip"
+      # Git Bash can put GNU tar ahead of the Windows ZIP-capable tar.exe.
+      local sysdir
+      sysdir=$(cygpath -S 2>/dev/null || true)
+      if [ -z "$sysdir" ] || [ ! -x "$sysdir/tar.exe" ]; then
+        abort "Windows needs unzip or the built-in Windows tar.exe to extract the archive"
+      fi
+      (cd "$tmpdir" && "$sysdir/tar.exe" -xf "$archive" "$bin_name") \
+        || abort "Failed to extract archive with Windows tar.exe"
     fi
   else
     tar -xzf "${tmpdir}/${archive}" -C "$tmpdir" || abort "Failed to extract archive"
