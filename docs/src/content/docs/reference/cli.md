@@ -26,7 +26,7 @@ Endpoint precedence is `--endpoint`, `ANYCAP_API_ENDPOINT`, config file, then th
 | --- | --- |
 | Generation | `image`, `video`, `music`, `audio` |
 | Understanding | `actions` |
-| Web | `search`, `crawl`, `download` |
+| Web | `search`, `crawl`, `map`, `site-crawl`, `alexandria`, `download` |
 | Collaboration | `annotate`, `draw` |
 | Delivery | `drive`, `page`, `snapshot` |
 | Agent connectivity | `mcp`, `connect`, `agent` |
