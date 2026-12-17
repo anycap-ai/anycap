@@ -1,11 +1,11 @@
 ---
 title: MCP Tool Reference
-description: Review all 23 AnyCap MCP tools, authentication behavior, and read/write boundaries.
+description: Review all 27 AnyCap MCP tools, authentication behavior, and read/write boundaries.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-`anycap mcp` exposes 23 tools through a local stdio server.
+`anycap mcp` exposes 27 tools through a local stdio server.
 
 ## Authentication
 
@@ -36,6 +36,7 @@ No authentication tool returns raw credentials. Logout cannot clear an active `A
 ## Video
 
 - `anycap_video_generate`
+- `anycap_video_task_get`
 - `anycap_video_read`
 
 ## Music and audio
@@ -47,6 +48,9 @@ No authentication tool returns raw credentials. Logout cannot clear an active `A
 
 - `anycap_web_search`
 - `anycap_web_crawl`
+- `anycap_web_map`
+- `anycap_web_site_crawl`
+- `anycap_web_alexandria`
 
 ## Drive: read-only
 

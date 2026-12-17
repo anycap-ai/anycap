@@ -73,7 +73,7 @@ export default defineConfig({
             { label: 'Audio', link: '/capabilities/audio/' },
             { label: 'Music', link: '/capabilities/music/' },
             { label: 'Media understanding', link: '/capabilities/media-understanding/' },
-            { label: 'Web search and crawl', link: '/capabilities/web/' },
+            { label: 'Web search, crawl, and data', link: '/capabilities/web/' },
             { label: 'Drive and Page', link: '/capabilities/delivery/' },
             { label: 'Annotate and Draw', link: '/capabilities/collaboration/' },
             { label: 'Snapshots', link: '/capabilities/snapshots/' },
