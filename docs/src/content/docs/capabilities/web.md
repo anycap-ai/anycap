@@ -35,6 +35,8 @@ Do not combine `--time-range` with `--after` or `--before`; exact dates take pre
 
 Use exactly one of `--query` or `--prompt`.
 
+For a worked example, [trace a claim from search results to a verified source](/guides/web-research/#6-preserve-evidence).
+
 ## Grounded search
 
 ```bash
@@ -54,6 +56,8 @@ anycap crawl https://go.dev/doc/ \
 `anycap scrape` is an alias for `anycap crawl`. Both read one page; the default keeps the main content. Set `--only-main-content=false` to include navigation and other page elements. Choose output fields with `--formats markdown,html,rawHtml,links,screenshot,screenshot@fullPage`; include `markdown` explicitly to keep it alongside other formats. HTML selectors can be narrowed with repeatable `--include-tag` and `--exclude-tag` flags. For pages that render on the client, try `--wait-for 1500` (milliseconds, up to 60000), `--mobile`, or `--block-ads`.
 
 Crawl extracts primary HTML content as Markdown. It does not download binary files. Inspect `.data.status_code` when present: a target page can return a 403 or 404 document even when the reading operation succeeds.
+
+To work through several pages, [set a crawl budget and filter by path](/guides/web-research/#2-discover-and-collect-within-a-site).
 
 ## Discover links with map
 

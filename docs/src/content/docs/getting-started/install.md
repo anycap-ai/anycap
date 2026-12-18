@@ -69,3 +69,5 @@ command -v anycap
 ```
 
 Use the intended full path or put its directory earlier on `PATH`.
+
+If a new terminal still cannot find the command, [check the installed binary and shell path](/getting-started/troubleshooting/#anycap-is-not-found).

@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { extname, join, relative, resolve, sep } from 'node:path';
+import { contentDates } from './sitemap-lastmod.mjs';
 
 const dist = resolve('dist');
 const canonicalOrigin = 'https://docs.anycap.ai';
@@ -154,8 +155,23 @@ if (!robots.includes(`${canonicalOrigin}/sitemap-index.xml`)) {
 
 const sitemapFiles = allFiles.filter((file) => /^sitemap-\d+\.xml$/.test(relative(dist, file)));
 const sitemap = (await Promise.all(sitemapFiles.map((file) => readFile(file, 'utf8')))).join('\n');
+const dates = contentDates();
+const locations = new Set();
+for (const [, entry] of sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const loc = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  if (!canonicals.has(loc) || locations.has(loc)) {
+    errors.push(`Unexpected or duplicate sitemap URL: ${loc}`);
+    continue;
+  }
+  locations.add(loc);
+  const expected = dates.get(new URL(loc).pathname);
+  const lastmod = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  if ((process.env.CI && !expected) || lastmod !== expected) {
+    errors.push(`Invalid sitemap lastmod for ${loc}: expected ${expected}, got ${lastmod}`);
+  }
+}
 for (const canonical of canonicals) {
-  if (!sitemap.includes(`<loc>${canonical}</loc>`)) errors.push(`sitemap is missing ${canonical}`);
+  if (!locations.has(canonical)) errors.push(`sitemap is missing ${canonical}`);
 }
 
 for (const [, path] of redirects.matchAll(/^(\S+)\s+\S+\s+30[18]$/gm)) {

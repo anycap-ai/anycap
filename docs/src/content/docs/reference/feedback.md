@@ -3,6 +3,8 @@ title: Feedback and Diagnostics
 description: Submit actionable AnyCap bug reports and feature requests with request and trace diagnostics.
 ---
 
+Start with [troubleshooting](/getting-started/troubleshooting/) and [identify the error fields](/reference/output/#handle-errors) in the original response. For edits to an image or video, [start a review session](/guides/human-feedback/) instead.
+
 ## Submit feedback
 
 ```bash
@@ -51,6 +53,8 @@ A useful report states:
 5. whether retrying changed the result
 
 Never include API keys, credential files, private share passwords, or unrelated user content.
+
+For example, replace an API key assignment in a log with `ANYCAP_API_KEY=[REDACTED]` and replace the entire signed URL, including its query string, with `[download URL removed]`. Keep the failure stage and request ID so support can locate the failed operation.
 
 ## Disable feedback commands
 

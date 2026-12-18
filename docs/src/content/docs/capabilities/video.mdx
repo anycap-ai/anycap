@@ -64,6 +64,8 @@ anycap video tasks wait "$TASK_ID" -o greenhouse.mp4
 
 A local `--timeout` limits the wait in your terminal. A pending task keeps running on the server. If you lose the terminal, check the `task_submitted` event on stderr for the ID and resume commands. Running `video generate` again creates another potentially billable task.
 
+If the wait ends without a file, [distinguish a pending task from a failed download](/getting-started/troubleshooting/#a-video-is-pending-or-the-download-failed) before retrying.
+
 ## Review a draft before the final render
 
 Kling 4.5 Preview supports a 480p draft. For this example, put `start.png` in your working directory. Check the schema for `first_frame` and `draft`.

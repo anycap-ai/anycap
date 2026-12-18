@@ -22,8 +22,10 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 
 3. **Deploy the next version.**
 
+   Change the source, rebuild `dist`, and deploy from the same working directory.
+
    ```bash
-   anycap page deploy ./dist --publish
+   npm run build && anycap page deploy ./dist --publish
    ```
 
 4. **Inspect or restore history.**
@@ -39,6 +41,18 @@ import { Aside, Steps } from '@astrojs/starlight/components';
      anycap page rollback --version "$VERSION"
    ```
 </Steps>
+
+## Check the version after each change
+
+For a new site with two published builds, these are the relevant fields from each response. Check that `page_id` stays the same across the three commands. Use the `page_url` from the deploy response to check the site in a browser.
+
+| Action | Example result fields | What visitors see |
+| --- | --- | --- |
+| First deploy | `version: 1`, `published: true` | First build |
+| Deploy a changed build | `version: 2`, `published: true` | Updated files |
+| Roll back to version 1 | `source_version: 1`, `new_version: 3`, `published: true` | First build, now served as version 3 |
+
+Use the actual numbers from `anycap page versions`. Check `published` before sharing the URL. If someone needs only a downloadable file, [create an expiring Drive link](/capabilities/delivery/#drive) and [limit who can access it](/reference/security/#share-links).
 
 ## One-shot publishing
 

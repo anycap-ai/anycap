@@ -49,6 +49,8 @@ Use exactly one local file (up to 100 MB), direct audio URL, or supported YouTub
 {"status":"success","content":"...model response...","request_id":"req_abc123"}
 ```
 
+Read `.content` for the answer. Use the [JSON field guide](/reference/output/#find-the-field-you-need) to distinguish a transcript from the path returned by an audio generation command.
+
 ## Local-file rule
 
 Pass local files directly with `--file`. Do not upload them to Drive first. The action handles its own upload. Look for `content`, `credit_cost` when reported, and the diagnostic IDs.

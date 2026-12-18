@@ -31,7 +31,7 @@ One AnyCap login covers every capability. CLI and MCP calls share the same crede
     printf '%s\n' "$ANYCAP_API_KEY" | anycap login --with-token
     ```
 
-    You can also expose `ANYCAP_API_KEY` directly to the process.
+    You can also [supply `ANYCAP_API_KEY` to a CI job](/reference/environment-variables/#ci-example) through its secret manager.
   </TabItem>
 </Tabs>
 
@@ -70,6 +70,8 @@ At runtime, AnyCap checks credentials in this order:
 3. the owner-only credential file used on headless systems
 
 Keep login output and logs private. On macOS and Windows, persistent credentials use the platform credential manager. Headless Linux automatically falls back to an encrypted local file.
+
+If the account differs from the one you expected, [check which credential is active](/getting-started/troubleshooting/#authentication-fails). Review [credential storage and access](/reference/security/#credentials) before sharing a machine.
 
 <Aside type="caution" title="Environment variables remain active">
 `anycap logout` removes persistent local credentials, but it cannot remove or revoke a value still supplied through `ANYCAP_API_KEY`.

@@ -8,14 +8,15 @@ description: Build a focused AnyCap research workflow with result discovery, sit
 Start with structured results and skip full-page crawling while you classify sources:
 
 ```bash
-anycap search \
-  --query "MCP protocol release notes" \
-  --no-crawl \
-  --max-results 10 \
-  | jq -r '.data.results[] | "\(.title) — \(.url)"'
+QUESTION="Where can a stdio MCP server write logs under the 2025-06-18 specification?"
+anycap search --query "$QUESTION" --include modelcontextprotocol.io \
+  --no-crawl --max-results 10 > results.json
+jq -r '.data.results[] | "\(.title) — \(.url)"' results.json
 ```
 
 Add `--include <domain>` for authoritative sources or `--time-range month` when recency matters. Exact dates (`--after`/`--before`), partial crawling (`--crawl-results`), and simultaneous include and exclude filters use a separate search backend, so omit `--sources`, `--category`, and `--country` for those queries.
+
+If you already have the specification URL, skip to [reading that page](#3-read-only-the-useful-pages). Steps 2 and 4 cover other research tasks.
 
 ## 2. Discover and collect within a site
 
@@ -41,8 +42,9 @@ The default is one page and the maximum is 100. Both commands accept `--sitemap 
 ## 3. Read only the useful pages
 
 ```bash
-anycap crawl https://example.com/relevant-page \
-  | jq -r '.data.markdown' > source.md
+SOURCE="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports"
+anycap crawl "$SOURCE" > transport.json
+jq -r '.data.markdown' transport.json | grep -Ei 'stderr|stdout'
 ```
 
 Crawl known HTML pages; use a download tool for PDFs, images, archives, or other binary resources. `anycap scrape` is an alias for `anycap crawl`.
@@ -61,12 +63,10 @@ Alexandria queries run as one asynchronous job and can take up to five minutes. 
 
 ## 5. Use grounded search for synthesis
 
-When the task needs an answer across multiple current sources:
+Use the question from step 1 in the same shell. [Grounded search](/capabilities/web/#grounded-search) returns an answer and the sources used to support it.
 
 ```bash
-anycap search \
-  --prompt "What changed in the latest MCP specification, and what affects local stdio servers?" \
-  > grounded-answer.json
+anycap search --prompt "$QUESTION" > grounded-answer.json
 ```
 
 Inspect both the answer and its source mapping:
@@ -77,5 +77,13 @@ jq -r '.data.search_metadata.sources[] | "\(.index). \(.title): \(.uri)"' ground
 ```
 
 ## 6. Preserve evidence
+
+Match each citation in the answer to the corresponding source index from step 5. Check its URL against `results.json` and the text retrieved in step 3. The two searches can return different sources in different orders.
+
+For the logging question, a verified note could read as follows.
+
+> A stdio MCP server can write logs to `stderr`. Reserve `stdout` for MCP messages. See the [stdio section of the June 2025 transport specification](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio).
+
+If the answer cites a different revision, open that revision and check the wording before attributing the rule to it. Omit unsupported claims.
 
 Record the query, retrieval date, URLs, relevant excerpts, and diagnostic `request_id`. Treat synthesized output as an aid to analysis, not a substitute for checking high-impact claims against primary sources.

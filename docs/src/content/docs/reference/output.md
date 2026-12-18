@@ -14,6 +14,28 @@ jq -e '.status == "success"' status.json
 
 The examples here use [jq](https://jqlang.org/). Keep response files private. They may contain account information or temporary download links.
 
+## Interpret a result
+
+For an image request, these shortened examples show which field to read from `result.json`. On success, open the returned file.
+
+```json
+{"status":"success","local_path":"./paper-crane.png"}
+```
+
+A server error can carry a nested code and message.
+
+```json
+{"status":"error","error":{"code":"insufficient_credit","message":"not enough credits"}}
+```
+
+```bash
+jq -r 'if .status == "success" then .local_path
+       elif .status == "error" then [.error.code, .error.message] | @tsv
+       else .status end' result.json
+```
+
+For the second example, check the account balance before trying again. If the command produced no JSON, check its exit status and [stderr log](/reference/cli/#output-streams).
+
 ## Find the field you need
 
 | Command | JSON fields |

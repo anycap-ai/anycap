@@ -59,6 +59,15 @@ See [Models and schemas](/reference/models/) to filter the catalog by mode and i
 
 Capability commands write [JSON results](/reference/output/) to stdout. Progress and diagnostic events go to stderr. The `mcp` command reserves stdout for MCP protocol messages.
 
+For a login check, save the two streams separately. Keep both files private.
+
+```bash
+anycap status > status.json 2> status.log
+jq -r '.status' status.json
+```
+
+Read `status.json` for the result. Check `status.log` for diagnostics if the command fails. See [success and error examples](/reference/output/#interpret-a-result).
+
 ## Shell completion
 
 ```bash
