@@ -31,14 +31,19 @@ WORKER_PORT=8800 make docs-worker-preview
 
 The canonical site URL is `https://docs.anycap.ai`.
 
-`make docs-production-seo` compares the live Docs sitemap, robots, and
-self-canonicals with the just-built release output, then checks the legacy
-redirects. Run it after a production deployment; it is expected to fail while
-production still serves an older release.
+`make docs-production-seo` builds and audits the site locally, then checks the
+live sitemap URLs, robots.txt, canonical links, and legacy redirects.
 
 ## Deployment
 
 `.github/workflows/docs.yml` validates pull requests and deploys `main` through the GitHub Environment named `docs`.
+
+After Wrangler deploys, the **Verify production docs SEO** step runs
+`make docs-production-seo` with `DOCS_USE_DEPLOYED_ARTIFACT=1` to compare
+`docs.anycap.ai` against the same audited files that Wrangler published.
+If a check fails, the step retries up to twice at 20-second intervals to allow
+for Cloudflare propagation. A persistent failure marks the deployment job as
+failed. The published site stays live.
 
 Configure these environment-scoped GitHub secrets:
 
