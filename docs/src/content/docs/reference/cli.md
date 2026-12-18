@@ -3,6 +3,8 @@ title: CLI Reference
 description: Find AnyCap command groups, global flags, help, model schemas, output conventions, and links to working examples.
 ---
 
+[Install the CLI](/getting-started/install/) if the shell cannot find `anycap`. Use [Quickstart](/getting-started/) to check your account and run a first generation.
+
 ## Syntax
 
 ```text

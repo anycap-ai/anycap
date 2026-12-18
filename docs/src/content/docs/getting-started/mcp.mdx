@@ -7,6 +7,8 @@ import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
 The AnyCap CLI includes a local stdio MCP server. It shares the CLI login, model discovery, and media handling. Use your host’s `tools/list` to see what the installed binary exposes.
 
+[Install the CLI](/getting-started/install/) on the machine where your host runs. Test the binary in the same environment as the host.
+
 ## Verify support
 
 ```bash
@@ -31,6 +33,22 @@ If the command is missing, [update the CLI](/getting-started/install/#update) an
     ```bash
     codex mcp add anycap -- anycap mcp
     ```
+  </TabItem>
+  <TabItem label="Cursor">
+    For a local project, merge this entry into the `mcpServers` object in `.cursor/mcp.json`. Keep any existing servers.
+
+    ```json
+    {
+      "mcpServers": {
+        "anycap": {
+          "command": "anycap",
+          "args": ["mcp"]
+        }
+      }
+    }
+    ```
+
+    Reload the server in Cursor and check that the tools include `anycap_auth_status`. If the process cannot start, [check the CLI path](/getting-started/install/#verify-the-installation).
   </TabItem>
   <TabItem label="Generic stdio">
     ```json
