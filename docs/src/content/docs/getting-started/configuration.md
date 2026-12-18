@@ -25,7 +25,7 @@ To change a setting, use `anycap config set` with a key and value, for example `
 
 ## Custom config directory
 
-Use `ANYCAP_CONFIG_DIR` when the home directory is read-only, ephemeral, or intentionally isolated:
+Use [`ANYCAP_CONFIG_DIR`](/reference/environment-variables/#isolated-config-example) when the home directory is read-only, ephemeral, or intentionally isolated:
 
 ```bash
 export ANYCAP_CONFIG_DIR=./.anycap
@@ -36,17 +36,17 @@ Relative paths are resolved to absolute paths. The directory contains CLI state,
 
 ## Endpoint override
 
-Set the endpoint for one command:
+The CLI checks `--endpoint` first, then [`ANYCAP_API_ENDPOINT`](/reference/environment-variables/), then the saved `endpoint`. It uses the production API when none is set.
+
+For example, a CI runner can override a saved endpoint for one process. Replace the example hosts with trusted servers before running these commands.
 
 ```bash
-anycap --endpoint https://example.internal status
+anycap config set endpoint https://team.example
+ANYCAP_API_ENDPOINT=https://ci.example anycap status
+ANYCAP_API_ENDPOINT=https://ci.example anycap --endpoint https://test.example status
 ```
 
-Or persist it:
-
-```bash
-anycap config set endpoint https://example.internal
-```
+The first status check uses `ci.example`. The second uses `test.example`. Neither changes the saved value. Run `anycap config unset endpoint` to remove the saved override.
 
 ## Machine-readable output
 

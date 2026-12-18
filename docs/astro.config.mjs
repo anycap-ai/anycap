@@ -1,7 +1,9 @@
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
+import { contentDates } from './scripts/sitemap-lastmod.mjs';
 
+const lastModified = contentDates();
 const site = 'https://docs.anycap.ai';
 
 export default defineConfig({
@@ -104,6 +106,10 @@ export default defineConfig({
     }),
     sitemap({
       filter: (page) => !page.endsWith('/404/'),
+      serialize(item) {
+        const lastmod = lastModified.get(new URL(item.url).pathname);
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
   ],
 });

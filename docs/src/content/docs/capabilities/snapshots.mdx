@@ -41,6 +41,8 @@ anycap snapshot restore \
 
 The destination must be empty or absent. Extraction rejects absolute paths, `..` traversal, symlinks, hardlinks, and non-regular archive entries.
 
+Check the [extraction rules](/reference/security/#snapshot-extraction) if a restore fails. Before running restored code, compare a known file with a checksum from the sender. For example, run `shasum -a 256 ./restored/README.md` if the project includes that file.
+
 ## Snapshot or Drive?
 
 Use Snapshot for a self-contained project handoff with one restore command. Use [Drive](/capabilities/delivery/) when a human only needs a normal file or folder link.

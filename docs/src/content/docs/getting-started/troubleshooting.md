@@ -59,4 +59,4 @@ ffmpeg -i input.mp4 -vcodec libx264 -crf 28 output.mp4
 
 Keep `trace_id`, `request_id`, `task_id`, `upstream_request_id`, and `stage` fields from failed calls. Redact credentials, signed URLs, and private content.
 
-See [Feedback and diagnostics](/reference/feedback/) for structured failure reports.
+[Read the error response](/reference/output/#handle-errors) and [prepare a diagnostic report](/reference/feedback/#structured-diagnostics) with the IDs from the failed call.

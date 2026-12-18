@@ -17,6 +17,8 @@ Start in a terminal on macOS, Linux, or Windows with Git Bash. You can check you
 
    If the shell cannot find `anycap`, see [installation and PATH](/getting-started/install/).
 
+   For a separate project or CI job, [isolate the configuration directory](/getting-started/configuration/#custom-config-directory) before signing in.
+
 2. **Sign in and check your account.**
 
    ```bash
@@ -55,6 +57,8 @@ Open the file at `local_path`. The CLI prints a JSON result with the actual char
   "local_path": "/path/to/paper-crane.png"
 }
 ```
+
+To use the image in a script, [read the saved JSON result](/reference/output/#read-downloaded-files). See [global flags](/reference/cli/#global-flags) for endpoint and logging options.
 
 <Aside type="tip" title="Working in a coding agent?">
 Install the [Agent Skill](/getting-started/agent-skill/) for natural-language requests or [connect the MCP server](/getting-started/mcp/) for typed tools. Both use the same CLI login.

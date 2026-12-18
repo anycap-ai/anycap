@@ -33,6 +33,15 @@ anycap image models nano-banana-3 schema --operation edit --mode image-to-image
 
 Use [Models and schemas](/reference/models/) to check the fields before sending files. For media analysis, the `actions` commands choose a default model.
 
+## Compare inputs and results
+
+| Task | Input to check | Where to look in the result |
+| --- | --- | --- |
+| [Compare images](/capabilities/media-understanding/#read-images) | Up to 10 images per request | `content` for the comparison |
+| [Review video](/capabilities/media-understanding/#read-video) or [transcribe audio](/capabilities/media-understanding/#read-audio) | One URL or one local file up to 100 MB | `content` for the analysis |
+| [Look up a post](/capabilities/social/#look-up-a-post-or-reel) | A single public post or reel permalink | `data.content` for the post and media links |
+| [Generate a video](/capabilities/video/#resume-a-video-task) | Inputs depend on the model and mode | `data.task_id` after a `--no-wait` submission |
+
 ## Use local files
 
 Pass `--file` to a media analysis command or use the field the generation schema specifies, such as `--param images=./photo.png`. The CLI uploads local inputs for you. Use Drive when someone needs a shareable link.

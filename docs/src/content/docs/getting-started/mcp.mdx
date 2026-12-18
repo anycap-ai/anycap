@@ -73,6 +73,8 @@ Effective local file access is the union of:
 
 Canonical checks reject path traversal, sibling-prefix confusion, and symlink escape. Keep roots as narrow as possible. HTTP(S) URLs and existing AnyCap upload references do not require local access.
 
+For multiple folders, [set the MCP root list](/reference/environment-variables/#mcp-root-list) and check [which paths the server can access](/reference/security/#mcp-filesystem-boundary).
+
 ## Explore the tools
 
 See the [MCP tool reference](/reference/mcp-tools/) for supported operations and the [image-to-video guide](/guides/image-to-video/) for a complete submission and polling example.

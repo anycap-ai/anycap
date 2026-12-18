@@ -11,7 +11,7 @@ This example uses [jq](https://jqlang.org/) to read the session and file paths r
 1. **Start a review session.**
 
    ```bash
-   anycap annotate ./draft.png --no-wait > session.json
+   anycap annotate ./draft.png --no-wait -o draft-annotated.png > session.json
    jq -r '.url' session.json
    ```
 
@@ -29,7 +29,27 @@ This example uses [jq](https://jqlang.org/) to read the session and file paths r
    jq '.status, .annotations' review.json
    ```
 
-   If `status` is `pending`, wait until the reviewer finishes and poll again.
+   A first poll can return `{"status":"pending"}`. Wait for the reviewer to finish and repeat the poll with the same session ID. If the session expires, start a new review.
+
+   Here is a shortened image review based on the [banner walkthrough](https://anycap.ai/guides/human-in-the-loop-ai-agents#execution-loop). The label is illustrative and the local path is abbreviated.
+
+   ```json
+   {
+     "status": "submitted",
+     "annotations": [{
+       "type": "rect",
+       "bounds": {"x": 1026, "y": 52, "width": 249, "height": 423},
+       "label": "Remove the object inside this box"
+     }],
+     "annotated_image": "./draft-annotated.png"
+   }
+   ```
+
+   Read the labels from your own result. The rectangle locates the edit in pixels on the original image. The `annotated_image` field points to the local copy with the marks.
+
+   ```bash
+   jq -r 'select(.status == "submitted") | .annotations[]?.label' review.json
+   ```
 
 4. **Analyze narration when present.**
 
@@ -46,9 +66,10 @@ This example uses [jq](https://jqlang.org/) to read the session and file paths r
    [Check the model inputs](/capabilities/image/#transform-a-local-image) and adapt the prompt to the actual numbered annotations before generating.
 
    ```bash
-   ANNOTATED=$(jq -er '.annotated_image' review.json) &&
+   ANNOTATED=$(jq -er 'select(.status == "submitted") | .annotated_image' review.json) &&
+     test -s "$ANNOTATED" &&
      anycap image generate --model nano-banana-3 --mode image-to-image \
-       --prompt "Remove object #1 and move headline #2 right. Remove the annotation marks." \
+       --prompt "Remove the object inside rectangle #1 and the annotation marks. Keep the rest of the image unchanged." \
        --param "images=$ANNOTATED" --param format=png -o draft-v2.png
    ```
 

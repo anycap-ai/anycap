@@ -10,7 +10,7 @@ description: Share generated files with humans through AnyCap Drive or publish s
 | A human needs a file link | Drive |
 | A human needs to browse a report or static app | Page |
 | Another command needs a local file | Pass the local path directly |
-| Another agent needs a recoverable project | Snapshot |
+| Another agent needs a recoverable project | [Snapshot](/capabilities/snapshots/) |
 
 ## Drive
 
@@ -30,6 +30,10 @@ Deploy a static directory and publish the first version:
 ```bash
 anycap page deploy ./dist --name "Launch Report" --publish
 ```
+
+Read `page_url` from the deploy response and confirm `published` is `true` before sending the URL. A published site can serve new versions at that address. A Drive share URL grants access to the shared file until expiry or revocation.
+
+For restricted content, [set a site password before publishing](/guides/publish-site/#access-and-spa-settings) or [limit access to the file link](/reference/security/#share-links).
 
 The CLI saves the site binding in `anycap.toml`:
 
