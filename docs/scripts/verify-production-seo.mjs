@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { matchesRedirectLocation } from './redirects.mjs';
 
 const docsOrigin = 'https://docs.anycap.ai';
 const dist = resolve('dist');
@@ -56,8 +57,9 @@ const legacyRedirects = [
 ];
 for (const [source, destination] of legacyRedirects) {
   const response = await fetch(source, { redirect: 'manual' });
+  const location = response.headers.get('location');
   report(source, response.status === 301, `expected 301, got ${response.status}`);
-  report(source, response.headers.get('location') === destination, `expected redirect to ${destination}, got ${response.headers.get('location') ?? 'none'}`);
+  report(source, matchesRedirectLocation(source, location, destination), `expected redirect to ${destination}, got ${location || 'none'}`);
 }
 
 if (errors.length > 0) {

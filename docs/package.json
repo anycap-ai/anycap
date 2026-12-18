@@ -9,7 +9,7 @@
   "scripts": {
     "prepare:assets": "node ./scripts/prepare-assets.mjs",
     "dev": "npm run prepare:assets && astro dev",
-    "check": "npm run prepare:assets && astro check",
+    "check": "npm run prepare:assets && astro check && node --test ./scripts/*.test.mjs",
     "build": "npm run prepare:assets && astro build",
     "audit:build": "node ./scripts/audit-build.mjs",
     "verify:production-seo": "node ./scripts/verify-production-seo.mjs",
