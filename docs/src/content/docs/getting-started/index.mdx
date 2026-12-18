@@ -1,58 +1,68 @@
 ---
 title: Quickstart
-description: Install AnyCap, authenticate once, verify the connection, and run your first AI capability in about 30 seconds.
+description: Install AnyCap, check your login and the live model catalog, then generate a PNG and find the downloaded file.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-AnyCap uses one CLI and one authentication flow for image, video, audio, media understanding, web, Drive, and Page workflows.
+Start in a terminal on macOS, Linux, or Windows with Git Bash. You can check your setup before spending credits on a generation.
 
 <Steps>
-1. **Install the CLI.**
+1. **Install the CLI and check the version.**
 
    ```bash
    curl -fsSL https://anycap.ai/install.sh | sh
+   anycap --version
    ```
 
-2. **Authenticate.**
+   If the shell cannot find `anycap`, see [installation and PATH](/getting-started/install/).
+
+2. **Sign in and check your account.**
 
    ```bash
    anycap login
-   ```
-
-3. **Verify the runtime.**
-
-   ```bash
    anycap status
    ```
 
-4. **Discover a model and run a capability.**
+   Finish signing in through the browser. Check that `status` returns `"status": "success"` and the expected account under `data.user`. For SSH or CI, use [headless login or an API key](/getting-started/authentication/).
+
+3. **Check the inputs for a model.**
 
    ```bash
    anycap image models
-   anycap image generate \
-     --prompt "a paper crane on a wooden table" \
-     --model <model-id> \
-     -o paper-crane.png
+   anycap image models nano-banana-3 schema --operation generate --mode text-to-image
    ```
+
+   The example uses `nano-banana-3`. Check that the schema includes `prompt` and supports `png` in `format`. If the model is unavailable, [find a compatible model](/reference/models/) and adjust the example before continuing.
 </Steps>
 
-<Aside type="tip" title="Prefer natural language?">
-Install the [AnyCap Agent Skill](/getting-started/agent-skill/) and ask your agent: “Install AnyCap and generate a launch image.” The skill teaches the agent the setup and capability workflow.
-</Aside>
+## Generate your first image
 
-## What happened
+This step uses credits. Check [pricing](https://anycap.ai/pricing) first. Run it in a directory where you can save `paper-crane.png`.
 
-The generate command validated your inputs, called the selected model, downloaded the finished asset, and returned one JSON document. Using `-o` gives the result a stable, descriptive filename.
+```bash
+anycap image generate --model nano-banana-3 --mode text-to-image \
+  --prompt "A folded blue paper crane on a wooden table in morning light" \
+  --param format=png -o paper-crane.png
+```
+
+Open the file at `local_path`. The CLI prints a JSON result with the actual charge in `credits_used`. A successful response includes fields like these.
 
 ```json
-{"status":"success","local_path":"/absolute/path/to/paper-crane.png","model":"<model-id>","credits_used":1,"request_id":"req_abc123"}
+{
+  "status": "success",
+  "model": "nano-banana-3",
+  "local_path": "/path/to/paper-crane.png"
+}
 ```
+
+<Aside type="tip" title="Working in a coding agent?">
+Install the [Agent Skill](/getting-started/agent-skill/) for natural-language requests or [connect the MCP server](/getting-started/mcp/) for typed tools. Both use the same CLI login.
+</Aside>
 
 ## Next steps
 
-- [Install for another platform](/getting-started/install/)
-- [Use headless or API-key authentication](/getting-started/authentication/)
-- [Connect AnyCap through MCP](/getting-started/mcp/)
+- [Edit the image or increase its resolution](/capabilities/image/)
+- [Animate a local image](/guides/image-to-video/)
+- [Share a file through Drive](/capabilities/delivery/#drive)
 - [Browse all capabilities](/capabilities/)
-- [Choose the right capability or agent integration](https://anycap.ai/capabilities/)

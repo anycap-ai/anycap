@@ -6,7 +6,7 @@ For full CLI skill instructions, see [`skills/anycap-cli/SKILL.md`](skills/anyca
 
 ## Documentation
 
-The public documentation site lives in [`docs/`](docs/) and uses Astro Starlight. Its canonical URL is `https://docs.anyware.ai`.
+The public documentation site lives in [`docs/`](docs/) and uses Astro Starlight. Its canonical URL is `https://docs.anycap.ai`.
 
 - Use the root `Makefile`: run `make docs-check` and `make docs-audit` after documentation changes; use `make docs-dev` or `make docs-worker-preview` for local review.
 - Keep user-facing documentation in English.

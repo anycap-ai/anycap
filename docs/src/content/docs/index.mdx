@@ -1,11 +1,11 @@
 ---
 title: AnyCap Documentation
-description: Give AI agents image, video, audio, web, storage, and publishing capabilities through one CLI or local MCP server.
+description: Install the AnyCap CLI, connect an agent through MCP, and find commands for media, web research, social posts, file sharing, and publishing.
 template: splash
 hero:
-  tagline: The capability runtime for AI agents. Create media, understand files, search the live web, and publish results through one CLI and one authentication flow.
+  tagline: Use AnyCap from a terminal or coding agent to create media, analyze recordings, research the web, and share your work.
   actions:
-    - text: Start in 30 seconds
+    - text: Quickstart
       link: /getting-started/
       icon: external
       variant: primary
@@ -26,103 +26,77 @@ head:
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-## One runtime. Every capability your agent was missing.
+## Try the CLI
 
-AnyCap gives Claude Code, Cursor, Codex, and other agents a consistent execution layer. Use the **Agent Skill** for natural-language workflows, the built-in **MCP server** for typed tool discovery, or call the **CLI** directly.
-
-<CardGrid>
-  <Card title="Create" icon="seti:image">
-    Generate and edit images, produce video, compose music, and build complete audio scenes.
-  </Card>
-  <Card title="Understand" icon="document">
-    Read screenshots, compare images, summarize video, and transcribe or analyze audio.
-  </Card>
-  <Card title="Research" icon="magnifier">
-    Search the live web, get grounded answers, discover site links, crawl pages to Markdown, and query structured data.
-  </Card>
-  <Card title="Deliver" icon="rocket">
-    Share files through Drive, publish static sites with Page, and hand projects between agents with Snapshot.
-  </Card>
-</CardGrid>
-
-## Choose the product surface before you implement
-
-This site documents runnable commands and workflows. If you are still deciding
-which capability or agent integration fits the problem, use the product site
-for the evaluation first.
-
-<CardGrid>
-  <LinkCard
-    title="Explore capabilities"
-    description="Compare image, video, media understanding, web, delivery, and agent workflows before choosing an implementation path."
-    href="https://anycap.ai/capabilities/"
-  />
-  <LinkCard
-    title="Find your agent integration"
-    description="See how AnyCap fits Claude Code, Codex, Cursor, Gemini CLI, and Manus."
-    href="https://anycap.ai/for/"
-  />
-</CardGrid>
-
-## Choose your integration
-
-<LinkCard
-  title="CLI"
-  description="Install one binary, authenticate once, discover the live model catalog, and call AnyCap directly from your terminal or agent workflow."
-  href="/getting-started/install/"
-/>
-
-<LinkCard
-  title="Agent Skill"
-  description="Teach your agent how to install, authenticate, choose models, call the CLI, and deliver results from plain-English requests."
-  href="/getting-started/agent-skill/"
-/>
-
-<LinkCard
-  title="Local MCP server"
-  description="Expose 23 typed AnyCap tools to any host that supports local stdio MCP servers."
-  href="/getting-started/mcp/"
-/>
-
-## The shortest successful path
+Run these commands in macOS, Linux, or Git Bash on Windows. Sign in when the browser opens.
 
 ```bash
 curl -fsSL https://anycap.ai/install.sh | sh
 anycap login
 anycap status
-```
-
-Then ask your agent to complete a task or run a capability directly:
-
-```bash
 anycap image models
-anycap image generate \
-  --prompt "minimal product hero, warm editorial light" \
-  --model <model-id> \
-  -o product-hero.png
 ```
 
-## Learn by outcome
+Check that `status` returns your account and `image models` lists model IDs. You can stop here without generating media. The [Quickstart](/getting-started/) walks through your first image and shows where to find the file.
+
+## Find a command
+
+<CardGrid>
+  <Card title="Create" icon="seti:image">
+    [Edit an image](/capabilities/image/), [generate a video](/capabilities/video/), or make [a voiceover or soundtrack](/capabilities/audio/).
+  </Card>
+  <Card title="Understand" icon="document">
+    [Compare screenshots](/capabilities/media-understanding/#read-images), [check a recording](/capabilities/media-understanding/#read-video), or [transcribe audio](/capabilities/media-understanding/#read-audio).
+  </Card>
+  <Card title="Research" icon="magnifier">
+    [Search or crawl the web](/capabilities/web/) and [look up Instagram or X posts](/capabilities/social/).
+  </Card>
+  <Card title="Deliver" icon="rocket">
+    [Review a draft](/guides/human-feedback/), [share a file](/capabilities/delivery/), [publish a site](/guides/publish-site/), or [hand off a project](/capabilities/snapshots/).
+  </Card>
+</CardGrid>
+
+## Choose an integration
+
+<LinkCard
+  title="CLI"
+  description="Install the binary for your platform and run commands from a terminal or script."
+  href="/getting-started/install/"
+/>
+<LinkCard
+  title="Agent Skill"
+  description="Give Claude Code, Codex, Cursor, or another agent instructions for choosing a model and using the CLI."
+  href="/getting-started/agent-skill/"
+/>
+<LinkCard
+  title="Local MCP server"
+  description="Let your host discover AnyCap tools and use your existing CLI login."
+  href="/getting-started/mcp/"
+/>
+
+## Follow a workflow
 
 <CardGrid>
   <LinkCard
     title="Generate and share an image"
-    description="Create an image, inspect the JSON result, upload it, and return a browser-ready link."
+    description="Make a first draft, adjust the lighting, then share the finished file with an expiring link."
     href="/guides/generate-and-share-image/"
   />
   <LinkCard
     title="Animate a local image"
-    description="Discover an image-to-video model and pass a local reference file safely."
+    description="Choose the right frame input, submit a video task, and retrieve the clip."
     href="/guides/image-to-video/"
   />
   <LinkCard
     title="Review with a human"
-    description="Collect spatial annotations and narrated feedback, then turn it into an actionable revision."
+    description="Collect annotations and narrated feedback to guide a revision."
     href="/guides/human-feedback/"
   />
   <LinkCard
-    title="Research the live web"
-    description="Choose between structured search, site discovery, bounded crawling, grounded search, and structured data queries."
+    title="Research the web"
+    description="Find sources, collect relevant pages, and check the citations in an answer."
     href="/guides/web-research/"
   />
 </CardGrid>
+
+Explore the [capability playground](https://anycap.ai/capabilities/) or [compare agent integrations](https://anycap.ai/for/) on the AnyCap website.

@@ -1,5 +1,5 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
-import { extname, join, relative, resolve } from 'node:path';
+import { extname, join, relative, resolve, sep } from 'node:path';
 
 const dist = resolve('dist');
 const canonicalOrigin = 'https://docs.anycap.ai';
@@ -36,10 +36,15 @@ async function pathExists(path) {
   }
 }
 
-async function internalTargetExists(href) {
-  const url = new URL(href, canonicalOrigin);
+const anchors = new Map();
+
+async function internalTargetExists(href, source) {
+  const url = new URL(href, new URL(source, canonicalOrigin));
   if (url.origin !== canonicalOrigin) return true;
   const pathname = decodeURIComponent(url.pathname);
+  if (anchors.has(pathname)) {
+    return !url.hash || anchors.get(pathname).has(decodeURIComponent(url.hash.slice(1)));
+  }
   const target = join(dist, pathname.replace(/^\//, ''));
   return (
     (await pathExists(target)) ||
@@ -52,10 +57,13 @@ const allFiles = await walk(dist);
 const htmlFiles = allFiles.filter((file) => file.endsWith('.html'));
 const indexablePages = htmlFiles.filter((file) => relative(dist, file) !== '404.html');
 const canonicals = new Set();
+const links = [];
 
 for (const file of htmlFiles) {
-  const name = relative(dist, file);
+  const name = relative(dist, file).split(sep).join('/');
   const html = await readFile(file, 'utf8');
+  const route = '/' + name.replace(/index\.html$/, '');
+  anchors.set(route, new Set([...html.matchAll(/\sid=["']([^"']+)["']/gi)].map((match) => match[1])));
 
   if (!/<title>[^<]+<\/title>/i.test(html)) errors.push(`${name}: missing title`);
 
@@ -67,8 +75,8 @@ for (const file of htmlFiles) {
       errors.push(`${name}: missing absolute Open Graph image`);
     }
     const canonical = html.match(/<link\b[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i)?.[1];
-    if (!canonical?.startsWith(`${canonicalOrigin}/`)) {
-      errors.push(`${name}: missing canonical URL`);
+    if (canonical !== canonicalOrigin + route) {
+      errors.push(`${name}: expected a self-canonical for ${route}, got ${canonical ?? 'none'}`);
     } else if (canonicals.has(canonical)) {
       errors.push(`${name}: duplicate canonical URL ${canonical}`);
     } else {
@@ -97,8 +105,8 @@ for (const file of htmlFiles) {
 
   for (const match of html.matchAll(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/gi)) {
     const href = match[1];
-    if (/^(#|mailto:|tel:|javascript:)/i.test(href)) continue;
-    if (!(await internalTargetExists(href))) errors.push(`${name}: broken internal link ${href}`);
+    if (/^(mailto:|tel:|javascript:)/i.test(href)) continue;
+    links.push({ source: route, href });
   }
 }
 
@@ -114,6 +122,16 @@ const requiredArtifacts = [
 ];
 for (const artifact of requiredArtifacts) {
   if (!(await pathExists(join(dist, artifact)))) errors.push(`missing release artifact: ${artifact}`);
+}
+
+const llms = await readFile(join(dist, 'llms.txt'), 'utf8');
+const llmsUrls = new Set([...llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)].map((match) => match[1]));
+for (const href of llmsUrls) links.push({ source: '/llms.txt', href });
+for (const canonical of canonicals) {
+  if (!llmsUrls.has(canonical)) errors.push(`llms.txt is missing ${canonical}`);
+}
+for (const { source, href } of links) {
+  if (!(await internalTargetExists(href, source))) errors.push(`${source}: broken internal link ${href}`);
 }
 
 const redirects = await readFile(join(dist, '_redirects'), 'utf8');
@@ -138,6 +156,12 @@ const sitemapFiles = allFiles.filter((file) => /^sitemap-\d+\.xml$/.test(relativ
 const sitemap = (await Promise.all(sitemapFiles.map((file) => readFile(file, 'utf8')))).join('\n');
 for (const canonical of canonicals) {
   if (!sitemap.includes(`<loc>${canonical}</loc>`)) errors.push(`sitemap is missing ${canonical}`);
+}
+
+for (const [, path] of redirects.matchAll(/^(\S+)\s+\S+\s+30[18]$/gm)) {
+  if (anchors.has(path) || sitemap.includes(`<loc>${canonicalOrigin}${path}</loc>`)) {
+    errors.push(`${path}: redirect source must not be an indexable page`);
+  }
 }
 
 if (indexablePages.length !== expectedIndexablePages) {

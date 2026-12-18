@@ -1,9 +1,11 @@
 ---
 title: Video Generation
-description: Generate video from text or animate a local image after discovering the current AnyCap model schema.
+description: Generate video from text or frames, review a draft, resume an existing task, and recover a download without repeating generation.
 ---
 
 import LiveModelCatalog from '../../../components/LiveModelCatalog.astro';
+
+AnyCap runs video generation as a task on the server. Save the `task_id` when the server accepts it. You can close the terminal and [resume the same task](#resume-a-video-task) later.
 
 <LiveModelCatalog capability="video" />
 
@@ -11,59 +13,83 @@ import LiveModelCatalog from '../../../components/LiveModelCatalog.astro';
 
 | Mode | Use it for |
 | --- | --- |
-| `text-to-video` | Create a video from a prompt |
-| `image-to-video` | Animate one or more supported image references |
-| `edit-video` | Refine a supplied video using natural-language instructions |
-| `first-last-frame-to-video` | Generate a transition between named first and last frames |
-| `multi-shot-video` | Generate a sequence from shot-level prompts and durations |
-| `multi-modal-reference` | Guide a video with supported image, video, or audio references |
+| `text-to-video` | Generate a scene from a prompt |
+| `image-to-video` | Animate a reference image or first frame |
+| `first-last-frame-to-video` | Transition between two supplied frames |
+| `edit-video` | Revise existing footage |
+| `motion-control` | Apply movement from a video to a character image |
+| `multi-shot-video` | Describe a sequence of shots and their durations |
+| `multi-modal-reference` | Combine supported image, video, or audio references |
 
-A selected model supports only a subset of these modes. Query the live catalog instead of assuming a mode from this reference:
-
-```bash
-anycap video models \
-  | jq -r '.models[] | .model as $model | .operations[]?.modes[]?.mode | [$model, .] | @tsv'
-```
+Check the [model schema](/reference/models/) for available modes, required fields, and accepted durations. For a local image, see [Generate video from a local image](/guides/image-to-video/).
 
 ## Generate from text
 
+Check this example model before submitting a paid request.
+
 ```bash
 anycap video models
-anycap video models <model-id> schema --mode text-to-video
-anycap video generate \
-  --prompt "slow camera move through a quiet greenhouse" \
-  --model <model-id> \
-  --param aspect_ratio=16:9 \
-  -o greenhouse.mp4
+anycap video models kling-4.5-preview schema --mode text-to-video
 ```
 
-## Animate a local image
+By default, `video generate` waits up to 15 minutes and downloads the completed clip. To submit once and return immediately, use `--no-wait`. Save the response so you can retrieve the video later.
 
 ```bash
-anycap video models <model-id> schema --mode image-to-video
-anycap video generate \
-  --prompt "gentle wind moves the leaves; slow camera push-in" \
-  --model <model-id> \
-  --mode image-to-video \
-  --param images=./greenhouse.jpg \
-  -o greenhouse-motion.mp4
+anycap video generate --model kling-4.5-preview --mode text-to-video \
+  --prompt "A slow camera move through a quiet greenhouse at sunrise" \
+  --param duration=5 --no-wait > greenhouse-task.json
 ```
 
-The CLI validates and uploads the local reference, waits for generation, and downloads the result.
+## Resume a video task
 
-## Schema-driven controls
-
-Duration, resolution, aspect ratio, reference limits, and other controls differ by model. Read the exact selected mode before passing parameters:
+With [jq](https://jqlang.org/), read the ID from the saved response. A `--no-wait` submission returns `data.task_id`. A local wait that ends with `status: pending` returns `task_id` at the top level.
 
 ```bash
-anycap video models <model-id> schema --mode image-to-video \
-  | jq '.schemas[0].schema.model_params'
+TASK_ID=$(jq -er '.data.task_id // .task_id' greenhouse-task.json) &&
+  anycap video tasks get "$TASK_ID"
 ```
 
-## Output
+`tasks get` checks once. Inspect `data.status` for progress. If you already have the ID from a previous session, set `TASK_ID` to that value. Run `tasks wait` to keep checking and download the finished clip.
 
-```json
-{"status":"success","local_path":"/absolute/path/to/greenhouse-motion.mp4","model":"<model-id>","credits_used":5,"request_id":"req_abc123"}
+```bash
+anycap video tasks wait "$TASK_ID" -o greenhouse.mp4
 ```
 
-For a complete workflow, see [Generate video from a local image](/guides/image-to-video/).
+| Task status | Next step |
+| --- | --- |
+| `queued` or `running` | Wait. For manual polling, allow at least `data.poll_after_ms` milliseconds between checks. |
+| `publishing` | The video has been generated and AnyCap is transferring it. Keep the same task ID. |
+| `succeeded` | Use `tasks wait` to download the clip. Read `local_path` from the result. |
+| `failed` or `timed_out` | Stop polling. Inspect `data.error` and save the task and request IDs. |
+
+A local `--timeout` limits the wait in your terminal. A pending task keeps running on the server. If you lose the terminal, check the `task_submitted` event on stderr for the ID and resume commands. Running `video generate` again creates another potentially billable task.
+
+## Review a draft before the final render
+
+Kling 4.5 Preview supports a 480p draft. For this example, put `start.png` in your working directory. Check the schema for `first_frame` and `draft`.
+
+```bash
+anycap video models kling-4.5-preview schema --mode image-to-video
+```
+
+```bash
+anycap video generate --model kling-4.5-preview --mode image-to-video \
+  --param first_frame=./start.png --param duration=5 \
+  --param draft=true -o draft.mp4 > draft.json
+```
+
+Review `draft.mp4`. If the result is pending, resume the task and save the successful wait result. When present, `draft_expires_at` is the expiry time in Unix milliseconds.
+
+**The 1080p final render is a separate charge.** Use the successful draft's AnyCap task ID before it expires. Supply only the model and `source_task_id` as generation inputs.
+
+```bash
+DRAFT_TASK_ID=$(jq -er 'select(.status == "success") | .task_id' draft.json) &&
+  anycap video generate --model kling-4.5-preview \
+    --param "source_task_id=$DRAFT_TASK_ID" -o final.mp4
+```
+
+## Recover a failed download
+
+For `VIDEO_ARTIFACT_DOWNLOAD_FAILED`, check disk space and write access. Run `tasks wait` with the same ID and a writable output path. This can refresh an expired download link without a new generation.
+
+If the task itself failed during delivery or `retry_same_request` is `false`, keep the error code and IDs for [diagnostics](/reference/feedback/). Avoid resubmitting automatically. For `MODEL_RETIRED`, [choose a replacement](/reference/models/#retired-models) only for new work.

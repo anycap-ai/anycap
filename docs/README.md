@@ -69,6 +69,10 @@ No domain route is committed to `wrangler.jsonc`, so deployment does not require
 - `../Makefile` — local development, build, preview, and deployment shortcuts
 - `../assets/hero.png` — repository-level artwork used to generate a 1200×630 social card during the build
 
+## Content checks
+
+Keep the sidebar in `astro.config.mjs` and the links in `public/llms.txt` aligned with the canonical pages. The build audit checks internal links and section IDs, verifies that each page appears in the sitemap and `llms.txt`, and flags pages that shadow permanent redirects. Test the live model lists with `make docs-worker-preview`, which serves the catalog endpoint locally.
+
 ## SEO baseline
 
 The build includes canonical URLs, page descriptions, Open Graph and Twitter metadata, TechArticle/WebSite JSON-LD, sitemap generation, `robots.txt`, `llms.txt`, semantic Starlight layouts, Pagefind search, a custom 404 page, and permanent redirects for short legacy paths.

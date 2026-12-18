@@ -1,25 +1,52 @@
 # AnyCap Documentation
 
-> AnyCap is the capability runtime for AI agents. It provides image, video, music, audio, media understanding, web, Drive, Page, annotation, drawing, and snapshot workflows through one CLI and one authentication flow.
+> Use the AnyCap CLI or local MCP server to create and analyze media, research the web and social posts, and deliver files and sites. Check live model schemas before submitting requests. Keep the original task ID when resuming a video.
 
 ## Start here
 
 - [Documentation overview](https://docs.anycap.ai/)
 - [Quickstart](https://docs.anycap.ai/getting-started/)
-- [Install the CLI](https://docs.anycap.ai/getting-started/install/)
+- [Install and update the CLI](https://docs.anycap.ai/getting-started/install/)
 - [Authentication](https://docs.anycap.ai/getting-started/authentication/)
 - [Agent Skill](https://docs.anycap.ai/getting-started/agent-skill/)
 - [MCP setup](https://docs.anycap.ai/getting-started/mcp/)
+- [Configuration](https://docs.anycap.ai/getting-started/configuration/)
+- [Troubleshooting](https://docs.anycap.ai/getting-started/troubleshooting/)
 
-## Core references
+## Capabilities
 
-- [Capabilities](https://docs.anycap.ai/capabilities/)
-- [CLI reference](https://docs.anycap.ai/reference/cli/)
+- [Capabilities overview](https://docs.anycap.ai/capabilities/)
+- [Generate, edit, and upscale images](https://docs.anycap.ai/capabilities/image/)
+- [Generate video, review drafts, and resume tasks](https://docs.anycap.ai/capabilities/video/)
+- [Music and audio generation](https://docs.anycap.ai/capabilities/audio/)
+- [Understand images, video, and audio](https://docs.anycap.ai/capabilities/media-understanding/)
+- [Search, crawl, map, site crawl, and Alexandria](https://docs.anycap.ai/capabilities/web/)
+- [Instagram and X lookup](https://docs.anycap.ai/capabilities/social/)
+- [Drive and Page](https://docs.anycap.ai/capabilities/delivery/)
+- [Annotate and Draw](https://docs.anycap.ai/capabilities/collaboration/)
+- [Project snapshots](https://docs.anycap.ai/capabilities/snapshots/)
+
+## Guides
+
+- [Generate and share an image](https://docs.anycap.ai/guides/generate-and-share-image/)
+- [Animate a local image with the CLI or MCP](https://docs.anycap.ai/guides/image-to-video/)
+- [Review media with human feedback](https://docs.anycap.ai/guides/human-feedback/)
+- [Research the web](https://docs.anycap.ai/guides/web-research/)
+- [Publish a static site](https://docs.anycap.ai/guides/publish-site/)
+
+## Reference
+
+- [CLI commands](https://docs.anycap.ai/reference/cli/)
+- [Models, operations, modes, and schemas](https://docs.anycap.ai/reference/models/)
 - [MCP tools](https://docs.anycap.ai/reference/mcp-tools/)
-- [JSON output](https://docs.anycap.ai/reference/output/)
-- [Security](https://docs.anycap.ai/reference/security/)
+- [JSON results, charges, and errors](https://docs.anycap.ai/reference/output/)
+- [Environment variables](https://docs.anycap.ai/reference/environment-variables/)
+- [Security and local file access](https://docs.anycap.ai/reference/security/)
+- [Feedback and diagnostics](https://docs.anycap.ai/reference/feedback/)
 
 ## Source
 
 - [GitHub repository](https://github.com/anycap-ai/anycap)
+- [CLI releases](https://github.com/anycap-ai/anycap/releases)
 - [AnyCap website](https://anycap.ai)
+- [Pricing](https://anycap.ai/pricing)

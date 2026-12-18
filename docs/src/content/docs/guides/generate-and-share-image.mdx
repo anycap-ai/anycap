@@ -1,65 +1,67 @@
 ---
 title: Generate, Refine, and Share an Image
-description: Complete an AnyCap image workflow from live model discovery to a browser-ready Drive link.
+description: Generate and revise an image locally, then upload only the approved file to AnyCap Drive and create an expiring link.
 ---
 
-import { Aside, Steps } from '@astrojs/starlight/components';
+import { Steps } from '@astrojs/starlight/components';
 
-This guide creates an image, performs a second image-to-image pass, and shares the finished file with a human.
+Start with a [working CLI login](/getting-started/) and [jq](https://jqlang.org/). This workflow makes two paid image requests. You can stop after either one and keep the file locally.
 
 <Steps>
-1. **Choose a current model.**
+1. **Check both modes.**
+
+   The example uses Nano Banana 3. Verify the model supports PNG output and both [generation modes](/reference/models/).
 
    ```bash
-   anycap image models
-   anycap image models <model-id> schema --mode text-to-image
+   anycap image models nano-banana-3 schema --operation generate --mode text-to-image
+   anycap image models nano-banana-3 schema --operation generate --mode image-to-image
    ```
 
-2. **Generate the first version.**
+2. **Generate a portrait.**
 
    ```bash
-   anycap image generate \
-     --prompt "cat in a tiny chef hat, editorial studio portrait" \
-     --model <model-id> \
-     -o chef-cat.png
+   anycap image generate --model nano-banana-3 --mode text-to-image \
+     --prompt "Studio portrait of a cat in a tiny chef hat" \
+     --param format=png -o chef-cat.png
    ```
 
-3. **Inspect image-to-image controls.**
+   Open the file at `local_path` and check the framing.
+
+3. **Refine the lighting.**
+
+   The CLI uploads the local input directly for this request.
 
    ```bash
-   anycap image models <model-id> schema --mode image-to-image
+   anycap image generate --model nano-banana-3 --mode image-to-image \
+     --prompt "Add warm window light. Keep the same cat, chef hat and framing." \
+     --param images=./chef-cat.png --param format=png -o chef-cat-warm.png
    ```
 
-4. **Refine the local file.**
+4. **Upload the approved file to Drive.**
+
+   Save the returned `file_id` so you can share the exact upload without creating a folder or looking it up by name.
 
    ```bash
-   anycap image generate \
-     --prompt "add warm window light; preserve the cat and chef hat" \
-     --model <model-id> \
-     --mode image-to-image \
-     --param images=./chef-cat.png \
-     -o chef-cat-warm.png
+   anycap drive upload ./chef-cat-warm.png > upload.json
    ```
 
-5. **Upload only the finished result.**
+5. **Create an expiring link.**
+
+   Anyone with this link can open the file until the link expires or you revoke it. Share it only with the intended recipients.
 
    ```bash
-   anycap drive upload chef-cat-warm.png --parent-path /deliverables
-   anycap drive share --src-path /deliverables/chef-cat-warm.png --expires 7d
+   FILE_ID=$(jq -er '.file_id' upload.json) &&
+     anycap drive share "$FILE_ID" --expires 24h | jq -er '.data.url'
    ```
 </Steps>
 
-<Aside type="tip" title="Drive is the delivery step">
-The edit command accepts `chef-cat.png` directly and uploads it internally. Drive is only needed when a human needs a shareable browser link.
-</Aside>
+## Revoke access early
 
-## Automate the returned link
+Use the file ID from the upload to disable its active link.
 
 ```bash
-SHARE_URL=$(anycap drive share \
-  --src-path /deliverables/chef-cat-warm.png \
-  --expires 7d | jq -r '.url')
-printf 'Shareable image: %s\n' "$SHARE_URL"
+FILE_ID=$(jq -er '.file_id' upload.json) &&
+  anycap drive unshare "$FILE_ID"
 ```
 
-Keep share expiration as short as the collaboration requires.
+For password protection or a hosted report, see [Drive and Page](/capabilities/delivery/).

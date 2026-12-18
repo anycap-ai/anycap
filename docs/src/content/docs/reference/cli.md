@@ -1,12 +1,21 @@
 ---
 title: CLI Reference
-description: Review AnyCap command groups, global flags, discovery conventions, and utility commands.
+description: Find AnyCap command groups, global flags, help, model schemas, output conventions, and links to working examples.
 ---
 
 ## Syntax
 
-```bash
+```text
 anycap [global-flags] <command> [subcommand] [flags]
+```
+
+Run help at any level to see what your installed version supports.
+
+```bash
+anycap --version
+anycap --help
+anycap image generate --help
+anycap video tasks wait --help
 ```
 
 ## Global flags
@@ -18,44 +27,37 @@ anycap [global-flags] <command> [subcommand] [flags]
 | `-v`, `--version` | Print the CLI version |
 | `-h`, `--help` | Show command help |
 
-Endpoint precedence is `--endpoint`, `ANYCAP_API_ENDPOINT`, config file, then the built-in production default.
+Endpoint precedence is `--endpoint`, `ANYCAP_API_ENDPOINT`, configuration file, then the built-in production default.
 
 ## Command groups
 
-| Group | Commands |
+| Task | Commands |
 | --- | --- |
-| Generation | `image`, `video`, `music`, `audio` |
-| Understanding | `actions` |
-| Web | `search`, `crawl`, `map`, `site-crawl`, `alexandria`, `download` |
-| Collaboration | `annotate`, `draw` |
-| Delivery | `drive`, `page`, `snapshot` |
-| Agent connectivity | `mcp`, `connect`, `agent` |
-| Runtime | `login`, `logout`, `credentials`, `status`, `config`, `update` |
-| Maintenance | `skill`, `feedback`, `completion`, `help` |
-
-Run help at any level:
-
-```bash
-anycap --help
-anycap image --help
-anycap image generate --help
-```
+| [Images](/capabilities/image/) | `image models`, `image generate`, `image edit`, `image upscale` |
+| [Video](/capabilities/video/) | `video models`, `video generate`, `video tasks get`, `video tasks wait` |
+| [Music and audio](/capabilities/audio/) | `music models`, `music generate`, `audio models`, `audio generate` |
+| [Media analysis](/capabilities/media-understanding/) | `actions image-read`, `actions video-read`, `actions audio-read` |
+| [Web research](/capabilities/web/) | `search`, `crawl` (alias `scrape`), `map`, `site-crawl`, `alexandria`, `download` |
+| [Social media](/capabilities/social/) | `social profile`, `social get`, `social list`, `social search` |
+| [Collaboration](/capabilities/collaboration/) | `annotate`, `draw` |
+| [Sharing and hosting](/capabilities/delivery/) | `drive`, `page`, [`snapshot`](/capabilities/snapshots/) |
+| [Agent integrations](/getting-started/mcp/) | `mcp`, `connect`, `agent`, [`skill`](/getting-started/agent-skill/) |
+| [Account](/getting-started/authentication/) | `login`, `logout`, `credentials`, `status` |
+| [Configuration](/getting-started/configuration/) and maintenance | `config`, `update`, [`feedback`](/reference/feedback/), `completion`, `help` |
 
 ## Model discovery
 
-Generation groups use the same discovery shape:
-
 ```bash
-anycap <capability> models
-anycap <capability> models <model-id>
-anycap <capability> models <model-id> schema --mode <mode>
+anycap image models
+anycap image models nano-banana-3
+anycap image models nano-banana-3 schema --operation generate --mode text-to-image
 ```
 
-Treat the live catalog as authoritative. Static model lists become stale as availability and schemas change.
+See [Models and schemas](/reference/models/) to filter the catalog by mode and inspect the accepted parameters for a specific operation.
 
 ## Output streams
 
-Normal commands reserve stdout for one final JSON document. Invocation-started events and verbose diagnostics go to stderr. The `mcp` command reserves stdout exclusively for MCP protocol messages.
+Capability commands write [JSON results](/reference/output/) to stdout. Progress and diagnostic events go to stderr. The `mcp` command reserves stdout for MCP protocol messages.
 
 ## Shell completion
 
@@ -63,4 +65,4 @@ Normal commands reserve stdout for one final JSON document. Invocation-started e
 anycap completion --help
 ```
 
-Follow the generated shell-specific instructions rather than sourcing output into an unsupported shell.
+Choose your shell and follow its installation instructions.

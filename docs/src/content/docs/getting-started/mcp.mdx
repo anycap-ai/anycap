@@ -5,7 +5,7 @@ description: Configure the built-in AnyCap local stdio MCP server in Claude Code
 
 import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
 
-The AnyCap CLI includes a local stdio MCP server with 27 typed tools. It runs inside the existing CLI binary and shares the same authentication, HTTP client, model discovery, and local media handling. It has been verified with MCP protocol version `2025-06-18`.
+The AnyCap CLI includes a local stdio MCP server. It shares the CLI login, model discovery, and media handling. Use your host’s `tools/list` to see what the installed binary exposes.
 
 ## Verify support
 
@@ -13,7 +13,7 @@ The AnyCap CLI includes a local stdio MCP server with 27 typed tools. It runs in
 anycap mcp --help
 ```
 
-If the command is missing, run `anycap update`.
+If the command is missing, [update the CLI](/getting-started/install/#update) and restart the host.
 
 ## Configure a host
 
@@ -75,4 +75,4 @@ Canonical checks reject path traversal, sibling-prefix confusion, and symlink es
 
 ## Explore the tools
 
-See the [MCP tool reference](/reference/mcp-tools/) for all 27 tools and their current read/write boundaries.
+See the [MCP tool reference](/reference/mcp-tools/) for supported operations and the [image-to-video guide](/guides/image-to-video/) for a complete submission and polling example.

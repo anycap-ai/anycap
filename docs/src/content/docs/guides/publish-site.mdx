@@ -30,7 +30,13 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 
    ```bash
    anycap page versions
-   anycap page rollback --version <version>
+   ```
+
+   Choose a historical version number. Rollback copies that version to a new one. If the site is already published, the new version goes live immediately.
+
+   ```bash
+   printf 'Version to restore: ' && read -r VERSION &&
+     anycap page rollback --version "$VERSION"
    ```
 </Steps>
 
@@ -46,8 +52,17 @@ The JSON response includes `page_url`, version, publication state, uploaded file
 
 ## Access and SPA settings
 
+To restrict access from the start, deploy without `--publish`, set a password, then publish the version with `anycap page publish`. Enter the password locally in Bash or Zsh.
+
 ```bash
-anycap page set --access password --password "<secret>"
+printf 'Site password: ' && read -rs SITE_PASSWORD &&
+  anycap page set --access password --password "$SITE_PASSWORD"
+unset SITE_PASSWORD
+```
+
+Enable fallback routing for a single-page app if needed.
+
+```bash
 anycap page set --spa-fallback
 ```
 

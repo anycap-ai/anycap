@@ -22,20 +22,23 @@ const label = capabilityLabels[capability];
     <div>
       <p class="live-model-catalog-eyebrow">Live catalog</p>
       <h2 id={`models-${capability}`}>Supported {label} models</h2>
-      <p>Choose a model before you generate. Availability and modes are loaded from the current AnyCap catalog.</p>
     </div>
     <div class="live-model-catalog-actions">
       <a class="model-catalog-cta primary" href="https://anycap.ai/models">View all models</a>
       <a class="model-catalog-cta secondary" href="/getting-started/install/">Install the CLI</a>
     </div>
   </div>
-  <p class="live-model-catalog-status" aria-live="polite">Loading live models…</p>
-  <ul class="live-model-list" aria-live="polite"></ul>
+  <p class="live-model-catalog-status" role="status">Run <code>anycap {capability} models</code> to list available models.</p>
+  <details hidden>
+    <summary>Model IDs and modes</summary>
+    <p>Use the ID with <code>--model</code>. Run <code>anycap {capability} models</code> to check availability on your server.</p>
+    <ul class="live-model-list"></ul>
+  </details>
 </section>
 
 <script>
   type CatalogMode = { mode?: string };
-  type CatalogOperation = { modes?: CatalogMode[] };
+  type CatalogOperation = { operation?: string; modes?: CatalogMode[] };
   type CatalogModel = {
     display_name?: string;
     model?: string;
@@ -46,17 +49,22 @@ const label = capabilityLabels[capability];
 
   for (const catalog of document.querySelectorAll<HTMLElement>('[data-model-catalog]')) {
     const capability = catalog.dataset.modelCatalog;
-    const status = catalog.querySelector('.live-model-catalog-status');
+    const status = catalog.querySelector<HTMLElement>('.live-model-catalog-status');
+    const details = catalog.querySelector('details');
+    const summary = catalog.querySelector('summary');
     const list = catalog.querySelector('.live-model-list');
 
-    if (!capability || !status || !list) continue;
+    if (!capability || !status || !details || !summary || !list) continue;
+    status.textContent = 'Loading live models…';
 
     try {
       const response = await fetch(`/api/model-catalog/${capability}`, {
         headers: { Accept: 'application/json' },
       });
       const payload: CatalogResponse = await response.json();
-      const models = Array.isArray(payload.models) ? payload.models.filter((model) => model.status === 'active') : [];
+      const models = Array.isArray(payload.models)
+        ? payload.models.filter((model) => model.status === 'active' && model.model)
+        : [];
 
       if (!response.ok || models.length === 0) throw new Error('No active models returned');
 
@@ -64,26 +72,26 @@ const label = capabilityLabels[capability];
       for (const model of models) {
         const item = document.createElement('li');
         const name = document.createElement('strong');
-        const modes = document.createElement('span');
-        const availableModes = [
-          ...new Set(
-            (model.operations ?? [])
-              .flatMap((operation) => operation.modes ?? [])
-              .map((mode) => mode.mode)
-              .filter((mode): mode is string => Boolean(mode)),
-          ),
-        ];
+        const id = document.createElement('code');
+        name.textContent = model.display_name ?? model.model ?? '';
+        id.textContent = model.model ?? '';
+        item.append(name, id);
 
-        name.textContent = model.display_name ?? model.model ?? 'Unnamed model';
-        modes.textContent = availableModes.join(' · ') || 'Schema available';
-        item.append(name, modes);
+        for (const operation of model.operations ?? []) {
+          const modes = document.createElement('span');
+          const labels = (operation.modes ?? []).map(({ mode }) => mode).filter(Boolean);
+          modes.textContent = [operation.operation, labels.join(' · ')].filter(Boolean).join(' — ');
+          item.append(modes);
+        }
         fragment.append(item);
       }
 
       list.replaceChildren(fragment);
-      status.textContent = `${models.length} active ${capability} model${models.length === 1 ? '' : 's'}`;
+      summary.textContent = `${models.length} active ${capability} model${models.length === 1 ? '' : 's'} · IDs and modes`;
+      status.hidden = true;
+      details.hidden = false;
     } catch {
-      status.textContent = 'Live model list is temporarily unavailable. Use the catalog to choose a model.';
+      status.textContent = `Live list unavailable. Run anycap ${capability} models to check your server.`;
     }
   }
 </script>

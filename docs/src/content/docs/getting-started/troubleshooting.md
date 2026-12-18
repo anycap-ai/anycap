@@ -24,13 +24,21 @@ In CI, confirm `ANYCAP_API_KEY` exists in the process environment without printi
 
 ## A model rejects a parameter
 
-Model contracts evolve. Inspect the selected model and exact mode instead of copying parameters from another model:
+Inspect the model, operation, and mode together. For example, an image edit can accept a mask while an upscale rejects it.
 
 ```bash
-anycap image models <model-id> schema --mode image-to-image
+anycap image models nano-banana-3 schema --operation edit --mode image-to-image
 ```
 
-Pass only fields and enum values advertised by the current schema.
+Pass only fields and enum values advertised by the current schema. If you see `MODEL_RETIRED`, [check the suggested replacement](/reference/models/#retired-models) and choose it explicitly.
+
+## A video is pending or the download failed
+
+Look for a `task_id` in the response or the `task_submitted` event on stderr. [Resume that task](/capabilities/video/#resume-a-video-task). A task in `publishing` has already generated the video. Avoid a second generation charge.
+
+## A request hits a limit
+
+For a rate limit, follow the wait time in the response. For insufficient credits, check the account with `anycap status` and review [pricing](https://anycap.ai/pricing). If a charge is uncertain, keep the request ID and contact support before repeating a paid request.
 
 ## A local file is not accepted
 
@@ -49,12 +57,6 @@ ffmpeg -i input.mp4 -vcodec libx264 -crf 28 output.mp4
 
 ## Capture diagnostics
 
-Keep `trace_id`, `request_id`, `task_id`, `upstream_request_id`, and `stage` fields from failed calls. Submit a focused report:
-
-```bash
-anycap feedback --type bug \
-  -m "describe the unexpected result" \
-  --request-id <request-id>
-```
+Keep `trace_id`, `request_id`, `task_id`, `upstream_request_id`, and `stage` fields from failed calls. Redact credentials, signed URLs, and private content.
 
 See [Feedback and diagnostics](/reference/feedback/) for structured failure reports.

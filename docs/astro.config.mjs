@@ -67,13 +67,12 @@ export default defineConfig({
           label: 'Capabilities',
           items: [
             { label: 'Overview', link: '/capabilities/' },
-            { label: 'Models', link: '/capabilities/models/' },
             { label: 'Image', link: '/capabilities/image/' },
             { label: 'Video', link: '/capabilities/video/' },
-            { label: 'Audio', link: '/capabilities/audio/' },
-            { label: 'Music', link: '/capabilities/music/' },
+            { label: 'Music and audio', link: '/capabilities/audio/' },
             { label: 'Media understanding', link: '/capabilities/media-understanding/' },
             { label: 'Web search, crawl, and data', link: '/capabilities/web/' },
+            { label: 'Social media lookup', link: '/capabilities/social/' },
             { label: 'Drive and Page', link: '/capabilities/delivery/' },
             { label: 'Annotate and Draw', link: '/capabilities/collaboration/' },
             { label: 'Snapshots', link: '/capabilities/snapshots/' },
@@ -93,6 +92,7 @@ export default defineConfig({
           label: 'Reference',
           items: [
             { label: 'CLI', link: '/reference/cli/' },
+            { label: 'Models and schemas', link: '/reference/models/' },
             { label: 'MCP tools', link: '/reference/mcp-tools/' },
             { label: 'JSON output', link: '/reference/output/' },
             { label: 'Environment variables', link: '/reference/environment-variables/' },
