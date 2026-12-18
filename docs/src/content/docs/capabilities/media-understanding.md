@@ -21,16 +21,21 @@ For fine print, crop the relevant area before sending it. Large still images can
 
 ## Read video
 
+To review a screen recording with [Codex](https://anycap.ai/for/codex) or [Cursor](https://anycap.ai/for/cursor), run `anycap actions video-read --help` in the agent terminal first. With [MCP](/getting-started/mcp/#authorize-local-files), confirm the recording is inside an allowed folder.
+
+The next command uploads the file for analysis and uses credits. Set `recording` to a local file you have permission to share.
+
 ```bash
+recording="demo.mp4"
 anycap actions video-read \
-  --file ./demo.mp4 \
+  --file "$recording" \
   --instruction "List each screen change with an approximate timestamp and the visible heading" \
   | jq -r '.content'
 ```
 
 Direct video URLs and public YouTube URLs are also supported. Exactly one `--url` or `--file` is required. Local video files must be no larger than 100 MB.
 
-Treat generated timestamps as estimates. Check the original frames before using a timestamp for a cut. For Instagram or X permalinks, see [how to locate a direct video URL](/capabilities/social/#analyze-a-video-from-a-post).
+Treat generated timestamps as estimates. Check the original frames before using a timestamp for a cut. Try this with the [sample recording and its analysis](https://anycap.ai/capabilities/video-analysis). For Instagram or X permalinks, see [how to locate a direct video URL](/capabilities/social/#analyze-a-video-from-a-post).
 
 ## Read audio
 

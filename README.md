@@ -21,7 +21,9 @@ Read https://raw.githubusercontent.com/anycap-ai/anycap/main/llms.txt and follow
 instructions to install and configure AnyCap.
 ```
 
-If your agent cannot reach that URL, use the manual setup below.
+If your agent cannot read the instructions, run the commands below or
+[choose an installer and check your PATH](https://docs.anycap.ai/getting-started/install/).
+Follow the [Quickstart](https://docs.anycap.ai/getting-started/) to verify your first result.
 
 ```bash
 # Install the CLI (macOS, Linux, or Windows through Git Bash)
@@ -43,10 +45,10 @@ from [GitHub Releases](https://github.com/anycap-ai/anycap/releases).
 
 | Integration | Use it when | Entry point |
 | --- | --- | --- |
-| **Agent Skill** | You want an agent to choose the right workflow from a natural-language request. | [`skills/anycap-cli/SKILL.md`](skills/anycap-cli/SKILL.md) |
+| **Agent Skill** | You want an agent to choose the right workflow from a natural-language request. | [Install and verify the skill](https://docs.anycap.ai/getting-started/agent-skill/) · [Source](skills/anycap-cli/SKILL.md) |
 | **Agent plugin** | You want to install the complete Skills collection through Claude Code or Codex. | [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) / [`.codex-plugin/plugin.json`](.codex-plugin/plugin.json) |
-| **Local stdio MCP** | Your agent host needs typed tool discovery. | `anycap mcp` |
-| **CLI** | You want shell automation or direct control. | `anycap <command>` |
+| **Local stdio MCP** | Your agent host needs typed tool discovery. | [Configure your host](https://docs.anycap.ai/getting-started/mcp/#configure-a-host) |
+| **CLI** | You want shell automation or direct control. | [Find a command](https://docs.anycap.ai/reference/cli/#command-groups) |
 
 All integrations use the same installed runtime and authentication state. The Skills and
 MCP server can be used together.

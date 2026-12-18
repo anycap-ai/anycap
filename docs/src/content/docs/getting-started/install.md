@@ -34,7 +34,14 @@ anycap --version
 anycap --help
 ```
 
-Use the [Quickstart](/getting-started/) to sign in and verify your account. Agents can also read the [plain-text install guide](https://anycap.ai/install.txt).
+The first command prints the installed version. The second lists the commands available in that binary. Both work before you sign in.
+
+- **Terminal** — [Sign in and check your account](/getting-started/) or [find a CLI command](/reference/cli/#command-groups).
+- **Coding agent** — [Install the Agent Skill](/getting-started/agent-skill/) for shell workflows or [connect a local MCP server](/getting-started/mcp/#configure-a-host) for typed tools.
+
+If a desktop agent cannot find the CLI, run `command -v anycap` in this shell. Use the resulting absolute path as the server command in your local host settings, then restart the host. Keep machine-specific paths out of shared configuration.
+
+Agents can also read the [plain-text install guide](https://anycap.ai/install.txt).
 
 ## Update
 
