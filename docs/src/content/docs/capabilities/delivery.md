@@ -15,13 +15,13 @@ description: Share generated files with humans through AnyCap Drive or publish s
 ## Drive
 
 ```bash
-anycap drive upload result.png --parent-path /deliverables
-anycap drive share --src-path /deliverables/result.png --expires 7d
+anycap drive upload result.png &&
+  anycap drive share --src-path /result.png --expires 7d
 ```
 
-Drive supports folders, path- or ID-based addressing, move, delete, share, and unshare operations. Share expiration defaults to seven days.
+Read `data.url` from the share response. You can set a password with `--password` and revoke the link with `anycap drive unshare --src-path /result.png`. To share by file ID, follow the [image sharing guide](/guides/generate-and-share-image/).
 
-Drive is not an intermediate upload service for image, video, or audio commands. Those commands accept local paths directly.
+For image, video, or audio commands, pass the local path directly. The CLI handles the upload.
 
 ## Page
 
@@ -45,4 +45,4 @@ Subsequent releases need no site identifier:
 anycap page deploy ./dist --publish
 ```
 
-Page supports version history, publish, unpublish, rollback, password access, and SPA fallback. Use named targets only when one working directory intentionally manages multiple sites.
+See [Publish a static site](/guides/publish-site/) for version history, rollback, password access, and SPA fallback. Use named targets only when one working directory intentionally manages multiple sites.

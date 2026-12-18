@@ -9,11 +9,9 @@ const favicon = await readFile(new URL('../public/favicon.svg', import.meta.url)
 const docsConfig = await readFile(new URL('../astro.config.mjs', import.meta.url), 'utf8');
 const capabilitiesPage = await readFile(new URL('../src/content/docs/capabilities/index.mdx', import.meta.url), 'utf8');
 const audioPage = await readFile(new URL('../src/content/docs/capabilities/audio.mdx', import.meta.url), 'utf8');
-const musicPage = await readFile(new URL('../src/content/docs/capabilities/music.mdx', import.meta.url), 'utf8').catch(() => '');
+const imagePage = await readFile(new URL('../src/content/docs/capabilities/image.mdx', import.meta.url), 'utf8');
 const videoPage = await readFile(new URL('../src/content/docs/capabilities/video.mdx', import.meta.url), 'utf8');
-const modelsPage = await readFile(new URL('../src/content/docs/capabilities/models.mdx', import.meta.url), 'utf8').catch(
-  () => '',
-);
+const modelsPage = await readFile(new URL('../src/content/docs/reference/models.mdx', import.meta.url), 'utf8');
 const liveCatalogComponent = await readFile(new URL('../src/components/LiveModelCatalog.astro', import.meta.url), 'utf8').catch(
   () => '',
 );
@@ -105,31 +103,28 @@ test('uses rendered icons and styled documentation footer controls', () => {
 });
 
 test('routes model discovery to the live catalog instead of duplicating availability claims', () => {
-  assert.match(docsConfig, /\{ label: 'Models', link: '\/capabilities\/models\/' \}/);
+  assert.match(docsConfig, /\{ label: 'Models and schemas', link: '\/reference\/models\/' \}/);
   assert.match(modelsPage, /https:\/\/anycap\.ai\/models/);
   assert.match(modelsPage, /anycap image models/);
   assert.match(modelsPage, /anycap video models/);
   assert.match(modelsPage, /anycap music models/);
   assert.match(modelsPage, /anycap audio models/);
-  assert.match(modelsPage, /not duplicated in this documentation site/);
-  assert.match(modelsPage, /List every currently advertised mode/);
+  assert.match(modelsPage, /--operation upscale --mode image-to-image/);
+  assert.match(modelsPage, /\.operations\[\]\?.*\.modes\[\]\?/);
+  assert.match(modelsPage, /MODEL_RETIRED/);
 });
 
 test('makes audio and model-specific modes discoverable from capabilities', () => {
-  assert.match(
-    docsConfig,
-    /\{ label: 'Video', link: '\/capabilities\/video\/' \},[\s\S]*\{ label: 'Audio', link: '\/capabilities\/audio\/' \},[\s\S]*\{ label: 'Music', link: '\/capabilities\/music\/' \}/,
-  );
+  assert.match(docsConfig, /\{ label: 'Music and audio', link: '\/capabilities\/audio\/' \}/);
   assert.match(capabilitiesPage, /\[audio\]\(\/capabilities\/audio\/#audio-generation\)/);
-  assert.match(capabilitiesPage, /\[music\]\(\/capabilities\/music\/\)/);
+  assert.match(capabilitiesPage, /\[music\]\(\/capabilities\/audio\/#music-generation\)/);
   assert.match(audioPage, /## Audio generation/);
   assert.match(audioPage, /`text-to-audio`/);
   assert.match(audioPage, /`audio-to-audio`/);
   assert.match(audioPage, /`image-to-audio`/);
-  assert.doesNotMatch(audioPage, /anycap music models/);
-  assert.match(musicPage, /title: Music Generation/);
-  assert.match(musicPage, /`text-to-music`/);
-  assert.match(musicPage, /anycap music models/);
+  assert.match(audioPage, /## Music generation/);
+  assert.match(audioPage, /`text-to-music`/);
+  assert.match(audioPage, /anycap music models/);
   assert.match(videoPage, /`edit-video`/);
   assert.match(videoPage, /`first-last-frame-to-video`/);
   assert.match(videoPage, /`multi-shot-video`/);
@@ -140,7 +135,8 @@ test('shows live supported models and conversion CTAs before generation workflow
   for (const [page, capability] of [
     [videoPage, 'video'],
     [audioPage, 'audio'],
-    [musicPage, 'music'],
+    [audioPage, 'music'],
+    [imagePage, 'image'],
   ]) {
     assert.match(page, new RegExp(`<LiveModelCatalog capability="${capability}"`));
   }
@@ -152,7 +148,7 @@ test('shows live supported models and conversion CTAs before generation workflow
 });
 
 test('shows direct CLI and MCP integration paths in the homepage hero', () => {
-  assert.match(homepage, /text: Start in 30 seconds[\s\S]*link: \/getting-started\//);
+  assert.match(homepage, /text: Quickstart[\s\S]*link: \/getting-started\//);
   assert.match(homepage, /text: Install the CLI[\s\S]*link: \/getting-started\/install\//);
   assert.match(homepage, /text: Connect through MCP[\s\S]*link: \/getting-started\/mcp\//);
   assert.equal((homepage.match(/icon: external/g) ?? []).length, 3);

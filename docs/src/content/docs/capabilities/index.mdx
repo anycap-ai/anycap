@@ -1,56 +1,44 @@
 ---
 title: Capabilities Overview
-description: Explore the creation, understanding, web, collaboration, storage, publishing, and handoff capabilities available through AnyCap.
+description: Find the AnyCap CLI command for generation, media analysis, web and social research, review, sharing, and publishing.
 ---
 
-import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Card, CardGrid } from '@astrojs/starlight/components';
 
-AnyCap groups capabilities around four jobs: create something, understand something, find current information, and deliver a result.
+## Choose a task
 
 <CardGrid>
   <Card title="Create media" icon="seti:image">
-    [Images](/capabilities/image/), [video](/capabilities/video/), [audio](/capabilities/audio/#audio-generation), and [music](/capabilities/music/).
+    Generate or edit [images](/capabilities/image/) and [video](/capabilities/video/). Produce [audio](/capabilities/audio/#audio-generation) and [music](/capabilities/audio/#music-generation).
   </Card>
   <Card title="Understand media" icon="eye">
-    Analyze images, video, and audio without managing a separate vision or transcription service.
+    [Read images, video, and audio](/capabilities/media-understanding/) to compare screenshots, find moments in a demo, or transcribe a meeting.
   </Card>
-  <Card title="Use the web" icon="earth">
-    Find structured results, synthesize cited answers, map and crawl site pages, and query structured data.
+  <Card title="Research" icon="earth">
+    [Search, crawl, and query data](/capabilities/web/) or [retrieve Instagram and X profiles and posts](/capabilities/social/).
   </Card>
   <Card title="Deliver and collaborate" icon="rocket">
-    Collect visual feedback, share files, publish pages, and hand projects between agents.
+    [Collect feedback](/capabilities/collaboration/), [share files or publish a site](/capabilities/delivery/), or [create a project snapshot](/capabilities/snapshots/).
   </Card>
 </CardGrid>
 
-<LinkCard
-  title="Compare capability fit before implementation"
-  description="Use the AnyCap capability overview to evaluate the workflow, agent host, and model trade-offs before returning here for the runnable contract."
-  href="https://anycap.ai/capabilities/"
-/>
+## Choose a model and input
 
-## Generation workflow
-
-Image, video, music, and audio use a live model catalog. Do not assume that a model, mode, or parameter remains available.
+For generation, check the model's **operation** (what to do) and **mode** (what you supply). For example, editing an image and upscaling it can both use `image-to-image` but accept different parameters.
 
 ```bash
-# 1. Discover models
-anycap <capability> models
-
-# 2. Inspect the selected contract
-anycap <capability> models <model-id> schema --mode <mode>
-
-# 3. Generate and name the output
-anycap <capability> generate \
-  --model <model-id> \
-  --mode <mode> \
-  --prompt "..." \
-  -o descriptive-output.ext
+anycap image models
+anycap image models nano-banana-3 schema --operation edit --mode image-to-image
 ```
 
-## Local files
+Use [Models and schemas](/reference/models/) to check the fields before sending files. For media analysis, the `actions` commands choose a default model.
 
-Compatible commands accept a local path directly and upload it internally. Use `--file` for understanding actions and the model's documented `--param` field for generation. Drive is for sharing results with humans, not for moving files between AnyCap commands.
+## Use local files
 
-## JSON-first output
+Pass `--file` to a media analysis command or use the field the generation schema specifies, such as `--param images=./photo.png`. The CLI uploads local inputs for you. Use Drive when someone needs a shareable link.
 
-Every non-MCP command writes one final JSON document to stdout. Generation responses include local output paths, model information, credit usage when available, and diagnostic IDs.
+## Read the result
+
+See [JSON output](/reference/output/) for file paths, charges, task status, and errors. In an MCP host, check the [tool reference](/reference/mcp-tools/) for available operations.
+
+To try a task in the browser, visit the [AnyCap capability playground](https://anycap.ai/capabilities/).

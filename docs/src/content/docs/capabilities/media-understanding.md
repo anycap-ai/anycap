@@ -17,16 +17,20 @@ anycap actions image-read \
   | jq -r '.content'
 ```
 
+For fine print, crop the relevant area before sending it. Large still images can be resized to fit within 1280 × 720 pixels (720 × 1280 for portrait). When mixing URLs and files, the CLI groups URLs before local files.
+
 ## Read video
 
 ```bash
 anycap actions video-read \
   --file ./demo.mp4 \
-  --instruction "Summarize the flow and list all on-screen text" \
+  --instruction "List each screen change with an approximate timestamp and the visible heading" \
   | jq -r '.content'
 ```
 
 Direct video URLs and public YouTube URLs are also supported. Exactly one `--url` or `--file` is required. Local video files must be no larger than 100 MB.
+
+Treat generated timestamps as estimates. Check the original frames before using a timestamp for a cut. For Instagram or X permalinks, see [how to locate a direct video URL](/capabilities/social/#analyze-a-video-from-a-post).
 
 ## Read audio
 
@@ -37,7 +41,7 @@ anycap actions audio-read \
   | jq -r '.content'
 ```
 
-Direct audio URLs and YouTube URLs are supported.
+Use exactly one local file (up to 100 MB), direct audio URL, or supported YouTube URL.
 
 ## Response shape
 
@@ -47,4 +51,4 @@ Direct audio URLs and YouTube URLs are supported.
 
 ## Local-file rule
 
-Pass local files directly with `--file`. Do not upload them to Drive first. The action handles its own upload and returns only the analysis text and diagnostics.
+Pass local files directly with `--file`. Do not upload them to Drive first. The action handles its own upload. Look for `content`, `credit_cost` when reported, and the diagnostic IDs.

@@ -1,42 +1,64 @@
 ---
-title: Audio Generation
-description: Generate audio scenes, speech, and dialogue through live AnyCap model schemas.
+title: Music and Audio Generation
+description: Generate spoken dialogue, soundscapes, songs, and instrumental music. Choose the right CLI command and locate every downloaded clip.
 ---
 
 import LiveModelCatalog from '../../../components/LiveModelCatalog.astro';
 
-<LiveModelCatalog capability="audio" />
+Use [audio generation](#audio-generation) for speech or dialogue and [music generation](#music-generation) for a song or instrumental. To transcribe an existing recording, use [audio-read](/capabilities/media-understanding/#read-audio).
 
 ## Audio generation
 
-Audio is a generation capability distinct from music. The selected model may expose one or more of these mode values; inspect the live catalog before choosing one:
+<LiveModelCatalog capability="audio" />
 
-| Mode | Use it for |
+| Mode | Input |
 | --- | --- |
-| `text-to-audio` | Create an audio scene, speech, or dialogue from a prompt |
-| `audio-to-audio` | Guide a new result with supported audio references |
-| `image-to-audio` | Guide an audio scene with a supported image reference |
+| `text-to-audio` | Spoken dialogue and directions for delivery or ambience |
+| `audio-to-audio` | A prompt and a reference recording |
+| `image-to-audio` | A prompt and a reference image |
 
-```bash
-# Print the modes advertised by every audio model right now.
-anycap audio models \
-  | jq -r '.models[] | .model as $model | .operations[]?.modes[]?.mode | [$model, .] | @tsv'
-```
+Check the [model schema](/reference/models/) for accepted formats, sample rates, speaker controls, and reference limits.
 
 ```bash
 anycap audio models
-anycap audio models <model-id> schema --mode text-to-audio
-anycap audio generate \
-  --prompt 'A calm narrator says: "Welcome to AnyCap." Quiet studio ambience.' \
-  --model <model-id> \
-  --mode text-to-audio \
-  -o welcome.mp3
+anycap audio models seed-audio-1.5 schema --mode text-to-audio
 ```
 
-These are generation workflows, not claims of a general-purpose audio editor. Confirm formats, sample rates, reference limits, subtitles, and voice controls against the selected live schema.
+This example includes the words to speak. Set the format explicitly so the output matches the MP3 filename.
 
-## Output metadata
+```bash
+anycap audio generate --model seed-audio-1.5 --mode text-to-audio \
+  --prompt 'A calm narrator says, "Welcome to the night market." Soft crowd sounds in the distance.' \
+  --param format=mp3 -o welcome.mp3
+```
 
-Audio outputs can include `local_path`, `mime_type`, duration, byte size, subtitle data, usage, and diagnostic IDs. If one local download fails after provider generation succeeds, that output reports its own `error` instead of hiding the successful provider result.
+For reference inputs, check the selected mode for fields such as `audios` or `images`. The CLI uploads local files automatically.
 
-For composed tracks, see [Music generation](/capabilities/music/).
+## Music generation
+
+<LiveModelCatalog capability="music" />
+
+Use `text-to-music` for an instrumental track or song. Supply a prompt or style tags. Check support for `make_instrumental`, `tags`, `title`, and `lyrics` before using the matching flags.
+
+```bash
+anycap music models
+anycap music models suno-v5 schema --mode text-to-music
+```
+
+```bash
+anycap music generate --model suno-v5 --mode text-to-music \
+  --prompt "Instrumental jazz for a quiet night market, brushed drums and upright bass" \
+  --instrumental -o night-market.mp3
+```
+
+## Find every clip
+
+Both commands can return several files. Read each entry in `outputs` for its `local_path` and check for a download `error`. Audio results can also include duration, byte size, subtitle data, and usage.
+
+If you saved the JSON response as `result.json`, inspect the existing response without generating again.
+
+```bash
+jq '.outputs[] | {local_path, error}' result.json
+```
+
+See [JSON output](/reference/output/) for partial failures and charges.

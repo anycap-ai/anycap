@@ -8,13 +8,14 @@ description: Manage the AnyCap endpoint, update behavior, feedback, config direc
 AnyCap stores configuration under `~/.anycap/config.toml` by default.
 
 ```bash
+anycap config keys
 anycap config show
-anycap config get <key>
-anycap config set <key> <value>
-anycap config unset <key>
+anycap config get auto_update
 ```
 
-Common settings:
+To change a setting, use `anycap config set` with a key and value, for example `anycap config set auto_update false`. Run `anycap config unset auto_update` to restore the default.
+
+## Common settings
 
 | Key | Purpose | Default |
 | --- | --- | --- |
@@ -49,4 +50,4 @@ anycap config set endpoint https://example.internal
 
 ## Machine-readable output
 
-Commands write one final JSON document to stdout. Use normal shell redirection or `jq`; do not wrap MCP stdio with scripts that print banners to stdout.
+[CLI results](/reference/output/) can be redirected to a file or piped into `jq`. Keep MCP stdout free of banners or other non-protocol output.

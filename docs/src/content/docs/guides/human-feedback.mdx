@@ -5,16 +5,17 @@ description: Collect spatial annotations and narrated review feedback, then use 
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-Use non-blocking annotation when an agent must pause for a human review without holding an interactive command open.
+This example uses [jq](https://jqlang.org/) to read the session and file paths returned by the CLI. Use a draft you are authorized to upload for analysis or editing.
 
 <Steps>
 1. **Start a review session.**
 
    ```bash
-   anycap annotate ./draft.png --no-wait
+   anycap annotate ./draft.png --no-wait > session.json
+   jq -r '.url' session.json
    ```
 
-   Save the returned `session`, `url`, `poll_command`, and `stop_command`. Show the URL to the reviewer.
+   Open the returned URL on the same machine. The session file also contains `poll_command` and `stop_command`.
 
 2. **Wait for human confirmation.**
 
@@ -23,32 +24,38 @@ Use non-blocking annotation when an agent must pause for a human review without 
 3. **Retrieve structured feedback.**
 
    ```bash
-   anycap annotate poll --session <session-id>
+   SESSION_ID=$(jq -er '.session' session.json) &&
+     anycap annotate poll --session "$SESSION_ID" > review.json
+   jq '.status, .annotations' review.json
    ```
+
+   If `status` is `pending`, wait until the reviewer finishes and poll again.
 
 4. **Analyze narration when present.**
 
+   This step uploads the recording for paid video analysis. Skip it if the reviewer left only visual notes.
+
    ```bash
-   anycap actions video-read \
-     --file .anycap/annotate/<session-id>/recording.webm \
-     --instruction "List requested changes, their locations, and any constraints"
+   RECORDING=$(jq -er '.recording' review.json) &&
+     anycap actions video-read --file "$RECORDING" \
+       --instruction "List requested changes, their locations, and any constraints"
    ```
 
 5. **Revise the annotated image.**
 
+   [Check the model inputs](/capabilities/image/#transform-a-local-image) and adapt the prompt to the actual numbered annotations before generating.
+
    ```bash
-   anycap image generate \
-     --prompt "#1 remove the object; #2 move the headline right; preserve everything else" \
-     --model <model-id> \
-     --mode image-to-image \
-     --param images=./draft_annotated.png \
-     -o draft-v2.png
+   ANNOTATED=$(jq -er '.annotated_image' review.json) &&
+     anycap image generate --model nano-banana-3 --mode image-to-image \
+       --prompt "Remove object #1 and move headline #2 right. Remove the annotation marks." \
+       --param "images=$ANNOTATED" --param format=png -o draft-v2.png
    ```
 
 6. **Stop the local session.**
 
    ```bash
-   anycap annotate stop --session <session-id>
+   anycap annotate stop --session "$SESSION_ID"
    ```
 </Steps>
 

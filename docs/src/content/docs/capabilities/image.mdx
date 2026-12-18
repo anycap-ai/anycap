@@ -1,0 +1,91 @@
+---
+title: Generate, Edit, and Upscale Images
+description: Choose an image operation, combine ordered references, apply a black-and-white mask, and upscale one or more images with the AnyCap CLI.
+---
+
+import LiveModelCatalog from '../../../components/LiveModelCatalog.astro';
+
+Use `image generate` for a new image or a transformation, `image edit` for changes to a base image, and `image upscale` for higher resolution. Check which operations your model supports.
+
+<LiveModelCatalog capability="image" />
+
+## Generate from text
+
+The examples use Nano Banana 3. Check the [live schema](/reference/models/) before using a different model. A filename ending in `.png` sets the path. The `format` parameter selects PNG output.
+
+```bash
+anycap image models nano-banana-3 schema --operation generate --mode text-to-image
+```
+
+```bash
+anycap image generate --model nano-banana-3 --mode text-to-image \
+  --prompt "A white ceramic mug on a wooden desk, lit from the left" \
+  --param format=png -o mug.png
+```
+
+## Transform a local image
+
+Pass the file directly. The CLI uploads it for the model. You can also supply an HTTP(S) URL.
+
+```bash
+anycap image models nano-banana-3 schema --operation generate --mode image-to-image
+```
+
+```bash
+anycap image generate --model nano-banana-3 --mode image-to-image \
+  --param images=./mug.png --param format=png \
+  --prompt "Turn the photo into a watercolor. Keep the shape of the mug." \
+  -o watercolor.png
+```
+
+## Combine multiple references
+
+For Nano Banana 3, `multi-reference` takes 2–14 images. Pass one JSON array in the same order you mention the images in the prompt. Repeating `--param images=` overwrites the previous value.
+
+```bash
+anycap image models nano-banana-3 schema --operation generate --mode multi-reference
+```
+
+```bash
+anycap image generate --model nano-banana-3 --mode multi-reference \
+  --param images='["./mug.png","./desk.png"]' --param format=png \
+  --prompt "Place the mug from image one on the desk in image two" \
+  -o scene.png
+```
+
+## Edit a selected area
+
+For this model, start with an opaque base image. Make a black-and-white PNG mask with the same pixel dimensions. Paint the mug white to edit it and the surrounding area black to preserve it. Choose 1K or 2K for the masked edit.
+
+```bash
+anycap image models nano-banana-3 schema --operation edit
+```
+
+```bash
+anycap image edit --model nano-banana-3 \
+  --param images=./mug.png --param mask_url=./mask.png \
+  --prompt "Glaze the mug in cobalt blue" \
+  --param resolution=1K --param format=png -o blue-mug.png
+```
+
+For a reviewer’s comments and numbered marks, see [Review media with human feedback](/guides/human-feedback/).
+
+## Upscale without a prompt
+
+Nano Banana 3 accepts one image or an ordered array of up to 14 images. Choose `2K`, `4K`, or `8K`. Omit the prompt and mask.
+
+```bash
+anycap image models nano-banana-3 schema --operation upscale
+```
+
+```bash
+anycap image upscale --model nano-banana-3 \
+  --param images='["./mug.png","./blue-mug.png"]' \
+  --param resolution=2K --param format=png -o enlarged.png
+```
+
+## Find the files
+
+Read `local_path` for a single image. When multiple files are returned, `-o enlarged.png` produces numbered paths such as `enlarged_1.png` and `enlarged_2.png`. Inspect `outputs[].local_path` for every file. For mixed formats such as an SVG and a PNG preview, omit `-o` to let the CLI select extensions.
+
+To send the result to someone, [create an expiring Drive link](/guides/generate-and-share-image/).

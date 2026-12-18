@@ -1,58 +1,57 @@
 ---
 title: JSON Output and Error Handling
-description: Parse AnyCap JSON responses, preserve diagnostic identifiers, and handle partial output failures.
+description: Read file paths, video task IDs, Drive links, and credit charges from the correct fields in AnyCap CLI results.
 ---
 
-## Success responses
+## Save the result once
 
-Commands write one final JSON document to stdout:
-
-```json
-{"status":"success","data":{},"request_id":"req_abc123"}
-```
-
-Generation commands promote useful fields such as `local_path`, `outputs`, `model`, and `credits_used` to the top level.
-
-## Errors
-
-```json
-{"error":"RATE_LIMITED","message":"rate limit exceeded","hint":"retry after 60s","request_id":"req_abc123"}
-```
-
-Keep every diagnostic field returned by a failed invocation:
-
-- `trace_id`
-- `request_id`
-- `task_id`
-- `upstream_request_id`
-- `stage`
-
-## Common `jq` patterns
+Capability commands write a final JSON document to stdout. Progress and diagnostics go to stderr. Keep the streams separate so you can inspect the response again without repeating a paid request.
 
 ```bash
-# Confirm success
-anycap status | jq -e '.status == "success"'
-
-# Extract a generated file
-anycap image generate --prompt "..." --model <model-id> \
-  | jq -r '.local_path'
-
-# Extract all music outputs
-anycap music generate --prompt "..." --model <model-id> \
-  | jq -r '.outputs[].local_path'
-
-# Read action content
-anycap actions image-read --file ./screen.png \
-  | jq -r '.content'
-
-# Print an error message when present
-anycap ... | jq -r '.message // empty'
+anycap status > status.json
+jq -e '.status == "success"' status.json
 ```
 
-## Stream contract
+The examples here use [jq](https://jqlang.org/). Keep response files private. They may contain account information or temporary download links.
 
-Validated model invocations emit one `invocation_started` JSON event to stderr before the server request. Stdout remains one final document, making it safe to pipe into `jq` or redirect to a file.
+## Find the field you need
 
-## Partial audio download failures
+| Command | JSON fields |
+| --- | --- |
+| `image generate`, `edit`, `upscale` | `.local_path` for the first file, `.outputs[].local_path` for multiple files |
+| `video generate --no-wait`, `video tasks get` | `.data.task_id`, `.data.status`, `.data.poll_after_ms` |
+| `video generate` or `video tasks wait` after a local timeout | `.status` is `pending`, with `.task_id`, `.wait_command`, and `.poll_command` |
+| Completed video download | `.task_id`, `.local_path` |
+| `music generate`, `audio generate` | `.outputs[].local_path` |
+| `actions image-read`, `video-read`, `audio-read` | `.content` |
+| `search --query`, `search --prompt` | `.data.results` for pages, `.data.content` for the answer |
+| `social profile`, `get`, `list`, `search` | `.data.profile`, `.data.content`, or `.data.items` |
+| `drive upload`, `drive share` | `.file_id` for the upload, `.data.url` for the share link |
 
-Audio generation can produce multiple artifacts. If provider generation succeeds but an individual local download fails, that output contains an `error` field. Inspect every `outputs[]` item instead of treating one missing local path as total provider failure.
+When reported, generation commands return `credits_used`. Media analysis returns `credit_cost`. For web and social requests, check `data.credit_cost`. A missing charge field alone does not establish that a request was free.
+
+## Read downloaded files
+
+If you saved a generation response to `result.json`, print the paths from that response.
+
+```bash
+jq -r '(.outputs[]?.local_path // .local_path) // empty' result.json
+```
+
+For audio, a successful generation can include an individual download failure. Inspect each entry before deciding whether you need to retry.
+
+```bash
+jq '.outputs[]? | select(.error) | {local_path, error}' result.json
+```
+
+## Track a video task
+
+A successful submission or status lookup can describe a task that is still running. Read `data.status` to check the task itself. For `queued`, `running`, or `publishing`, [resume the existing task](/capabilities/video/#resume-a-video-task).
+
+The CLI writes `invocation_started` to stderr for model calls and `task_submitted` when the server accepts a video task. The latter includes an ID and resume commands in case the local process exits.
+
+## Handle errors
+
+Check the command's exit status and the returned `error`, `message`, `hint`, and `details` when present. A failed video task can report its error under `data.error`. If `retry_same_request` is `false`, do not automatically submit the same request again.
+
+Preserve `trace_id`, `request_id`, `task_id`, `upstream_request_id`, and `stage` when available. Redact secrets and signed URLs before [sending diagnostics](/reference/feedback/).

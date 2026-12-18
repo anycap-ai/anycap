@@ -28,7 +28,7 @@ One AnyCap login covers every capability. CLI and MCP calls share the same crede
     Pipe a secret without placing it in shell history:
 
     ```bash
-    echo "$ANYCAP_API_KEY" | anycap login --with-token
+    printf '%s\n' "$ANYCAP_API_KEY" | anycap login --with-token
     ```
 
     You can also expose `ANYCAP_API_KEY` directly to the process.
@@ -47,10 +47,11 @@ Tool-call runtimes should not block while a human uses the browser.
    ```
 
 2. Show the returned `verification_uri` and `user_code` to the human.
-3. After the human confirms completion, run the returned poll command or:
+3. After the human confirms completion, run the returned `poll_command`. To enter the `login_session_id` manually in Bash, use the following commands.
 
    ```bash
-   anycap login poll --session <login-session-id> --json --wait
+   printf 'Login session ID: ' && read -r LOGIN_SESSION_ID &&
+     anycap login poll --session "$LOGIN_SESSION_ID" --json --wait
    ```
 
 4. Verify the account.
@@ -68,7 +69,7 @@ At runtime, AnyCap checks credentials in this order:
 2. the operating-system keyring
 3. the owner-only credential file used on headless systems
 
-Credentials are never returned by authentication commands. On macOS and Windows, persistent credentials use the platform credential manager. Headless Linux automatically falls back to an encrypted local file.
+Keep login output and logs private. On macOS and Windows, persistent credentials use the platform credential manager. Headless Linux automatically falls back to an encrypted local file.
 
 <Aside type="caution" title="Environment variables remain active">
 `anycap logout` removes persistent local credentials, but it cannot remove or revoke a value still supplied through `ANYCAP_API_KEY`.

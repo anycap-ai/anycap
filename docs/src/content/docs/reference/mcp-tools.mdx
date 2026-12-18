@@ -1,11 +1,11 @@
 ---
 title: MCP Tool Reference
-description: Review all 27 AnyCap MCP tools, authentication behavior, and read/write boundaries.
+description: Look up the AnyCap MCP tool names, authentication flow, media inputs, video polling, and read-only Drive and Page operations.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-`anycap mcp` exposes 27 tools through a local stdio server.
+The local stdio server in CLI v0.9.1 exposes 27 tools. Run `anycap --version` in the host’s environment and inspect `tools/list` for the exact names and input schemas available to you.
 
 ## Authentication
 
@@ -39,10 +39,14 @@ No authentication tool returns raw credentials. Logout cannot clear an active `A
 - `anycap_video_task_get`
 - `anycap_video_read`
 
+`anycap_video_generate` returns a task ID immediately. Pass the same `task_id` to `anycap_video_task_get`. Respect `poll_after_ms` while `queued`, `running`, or `publishing`. Stop on `succeeded`, `failed`, or `timed_out`. See the [video example](/guides/image-to-video/).
+
 ## Music and audio
 
 - `anycap_music_generate`
 - `anycap_audio_read`
+
+For speech and dialogue generation, use the [audio CLI](/capabilities/audio/#audio-generation).
 
 ## Web
 
@@ -52,13 +56,15 @@ No authentication tool returns raw credentials. Logout cannot clear an active `A
 - `anycap_web_site_crawl`
 - `anycap_web_alexandria`
 
-## Drive: read-only
+Use the [social CLI](/capabilities/social/) for structured Instagram and X lookups.
+
+## Drive (read-only)
 
 - `anycap_drive_list`
 - `anycap_drive_get`
 - `anycap_drive_resolve_path`
 
-## Page: read-only
+## Page (read-only)
 
 - `anycap_page_list`
 - `anycap_page_get`

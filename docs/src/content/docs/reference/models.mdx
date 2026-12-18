@@ -1,0 +1,69 @@
+---
+title: Models and Schemas
+description: Find an active AnyCap model ID, select an operation and mode, and inspect the accepted parameters before submitting a request.
+---
+
+The [AnyCap model guide](https://anycap.ai/models) helps you compare models. Use the CLI to see what your server offers now. The catalog can change independently of the CLI version.
+
+## Discover the live catalog
+
+| Output | List models | Examples |
+| --- | --- | --- |
+| Images | `anycap image models` | [Generate, edit, and upscale](/capabilities/image/) |
+| Video | `anycap video models` | [Generate and resume a task](/capabilities/video/) |
+| Speech and sound | `anycap audio models` | [Audio generation](/capabilities/audio/#audio-generation) |
+| Songs and instrumentals | `anycap music models` | [Music generation](/capabilities/audio/#music-generation) |
+
+Use the `model` string as the CLI ID. The `display_name` is a label for people. Each model lists **operations** such as `generate` or `edit` and the **modes** each operation supports.
+
+## Find a model for your input
+
+For example, list only active models with a `generate` operation that accepts an image to produce video. The filtering examples use [jq](https://jqlang.org/).
+
+```bash
+anycap video models | jq -r '
+  .models[] | select(.status == "active")
+  | select(any(.operations[]?; .operation == "generate"
+      and any(.modes[]?; .mode == "image-to-video")))
+  | .model'
+```
+
+## Inspect one schema
+
+The same mode can use different inputs. These two examples show how to check for `images` or `first_frame`.
+
+```bash
+anycap video models seedance-2.5 schema --mode image-to-video \
+  | jq '.schemas[].schema.model_params | keys'
+anycap video models kling-4.5-preview schema --mode image-to-video \
+  | jq '.schemas[].schema.model_params | keys'
+```
+
+For images, specify the operation as well. An upscale can share a mode with an edit while accepting different fields.
+
+```bash
+anycap image models nano-banana-3 schema --operation upscale --mode image-to-image \
+  | jq '.schemas[].schema.model_params'
+```
+
+Check `type`, `enum`, input limits, and the field description. For a `file-or-url` field, pass a path or URL. For a list of files, pass one JSON array. Use the parameter names from this operation when you build the command.
+
+## List all operations and modes
+
+Print one tab-separated line per capability, model, operation, and mode.
+
+```bash
+for capability in image video music audio; do
+  anycap "$capability" models \
+    | jq -r --arg cap "$capability" '
+        .models[] | select(.status == "active") | .model as $id
+        | .operations[]? | .operation as $op | .modes[]?
+        | [$cap, $id, $op, .mode] | @tsv'
+done
+```
+
+## Retired models
+
+If a new request returns `MODEL_RETIRED`, the CLI stops before uploading local files. Review the suggested replacement if one is provided, check its schema and [price](https://anycap.ai/pricing), and select it explicitly. The CLI does not switch models automatically.
+
+You can still [look up an existing video task](/capabilities/video/#resume-a-video-task) with its original task ID.

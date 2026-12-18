@@ -6,10 +6,15 @@ description: Submit actionable AnyCap bug reports and feature requests with requ
 ## Submit feedback
 
 ```bash
-anycap feedback --type bug \
-  -m "image generation returned no output" \
-  --request-id <request-id>
+printf 'Original request ID: ' && read -r REQUEST_ID &&
+  anycap feedback --type bug \
+    -m "image generation returned no output" \
+    --request-id "$REQUEST_ID"
+```
 
+For a feature request, describe the task you want to complete.
+
+```bash
 anycap feedback --type feature \
   -m "describe the missing workflow and why it matters"
 ```
@@ -18,7 +23,7 @@ Supported types are `bug`, `feature`, and `other`.
 
 ## Structured diagnostics
 
-For silent, timeout, empty-result, or provider failures, preserve the original invocation context:
+For a timeout, empty result, or provider failure, replace the sample values below with the original invocation details before submitting.
 
 ```bash
 anycap feedback --type bug \
@@ -27,7 +32,7 @@ anycap feedback --type bug \
     "trace_id":"trc_...",
     "task_id":"task_...",
     "capability":"music.generate",
-    "model":"<model-id>",
+    "model":"suno-v5",
     "stage":"validate_result",
     "error_code":"UPSTREAM_EMPTY_RESULT"
   }'

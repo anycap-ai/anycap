@@ -1,60 +1,70 @@
 ---
 title: Generate Video from a Local Image
-description: Animate a local reference image through the AnyCap CLI or a single MCP video tool call.
+description: Animate a still with the CLI or MCP, choose between images and first_frame, and get the result from the original video task.
 ---
 
-import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 
-<Steps>
-1. **Find a model that supports `image-to-video`.**
+Start with a local `reference.jpg` you can upload. To use the [Quickstart](/getting-started/) image, replace `./reference.jpg` with `./paper-crane.png`. Choose one example below. Each submission starts a separate paid video task.
 
-   ```bash
-   anycap video models
-   anycap video models <model-id> \
-     | jq -r '.model.operations[].modes[].mode'
-   ```
+## Check the input field
 
-2. **Inspect the exact input contract.**
+The mode `image-to-video` describes the task. The model schema tells you which field accepts the image.
 
-   ```bash
-   anycap video models <model-id> schema --mode image-to-video
-   ```
+```bash
+anycap video models seedance-2.5 schema --mode image-to-video
+anycap video models kling-4.5-preview schema --mode image-to-video
+```
 
-3. **Generate and download the video.**
+Read `schemas[].schema.model_params`. Seedance 2.5 uses `images`. Kling 4.5 Preview uses `first_frame`. If your catalog differs, follow the [live schema](/reference/models/).
 
-   ```bash
-   anycap video generate \
-     --prompt "animate the subject with a slow camera push-in" \
-     --model <model-id> \
-     --mode image-to-video \
-     --param images=./reference.jpg \
-     -o reference-motion.mp4
-   ```
-</Steps>
-
-## CLI and MCP inputs
+## Submit one task
 
 <Tabs>
-  <TabItem label="CLI">
-    The `images` parameter accepts a local path or HTTP(S) URL. The CLI uploads a local file before invoking the selected model.
+  <TabItem label="CLI · images">
+    Pass one path directly. The CLI uploads the file and saves the completed video.
+
+    ```bash
+    anycap video generate --model seedance-2.5 --mode image-to-video \
+      --prompt "Slowly move closer to the subject as the light shifts" \
+      --param images=./reference.jpg -o reference-motion.mp4
+    ```
+  </TabItem>
+  <TabItem label="CLI · first_frame">
+    For Kling 4.5 Preview, a prompt is optional with a first frame. The frame sets the aspect ratio. To guide the ending, add `--param last_frame=./end.jpg` alongside the first frame.
+
+    ```bash
+    anycap video generate --model kling-4.5-preview --mode image-to-video \
+      --param first_frame=./reference.jpg \
+      --prompt "Slowly move closer to the subject as the light shifts" \
+      -o reference-motion.mp4
+    ```
   </TabItem>
   <TabItem label="MCP">
-    After authorizing the image directory, call:
+    [Authorize the image directory](/getting-started/mcp/#authorize-local-files) and replace the sample path with your absolute path. Send this tool call through the MCP host.
 
     ```json
     {
       "name": "anycap_video_generate",
       "arguments": {
-        "model": "<model-id>",
+        "model": "kling-4.5-preview",
         "mode": "image-to-video",
-        "prompt": "Animate the subject with a slow camera push-in",
-        "images": ["/absolute/path/to/reference.jpg"]
+        "first_frame": "/absolute/path/to/reference.jpg",
+        "prompt": "Slowly move closer to the subject as the light shifts"
       }
     }
     ```
+
+    Save the returned `task_id`. Call `anycap_video_task_get` with that ID, respecting `poll_after_ms`. When the task succeeds, retrieve the video from the returned output URL.
   </TabItem>
 </Tabs>
 
-<Aside type="caution" title="MCP local access is explicit">
-The canonical image path must be under an effective MCP root. The server rejects traversal and symlink escape, uploads only authorized references, and does not return local paths or presigned upload URLs in the tool result.
+## Retrieve the clip
+
+On CLI success, open the file at `local_path`. For a short-lived agent session, add `--no-wait` to the original submission and specify `-o` when you [resume the task](/capabilities/video/#resume-a-video-task).
+
+<Aside type="caution" title="Keep the original task ID">
+A local timeout or a `publishing` status can occur while the server is finishing the same video. Resume with `video tasks wait` or poll with `anycap_video_task_get`. Submitting again can incur another charge.
 </Aside>
+
+For a lower-resolution preview followed by a separately billed final render, see [Review a draft](/capabilities/video/#review-a-draft-before-the-final-render).

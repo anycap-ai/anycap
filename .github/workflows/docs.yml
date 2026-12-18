@@ -85,7 +85,7 @@ jobs:
       deployments: write
     environment:
       name: docs
-      url: https://docs.anyware.ai
+      url: https://docs.anycap.ai
     steps:
       - name: Checkout
         uses: actions/checkout@v6

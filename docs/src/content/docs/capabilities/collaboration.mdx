@@ -1,53 +1,45 @@
 ---
 title: Annotate and Draw
-description: Collect spatial feedback on media and collaborate on editable diagrams in a browser.
+description: Collect feedback on images, video, audio, and webpages or collaborate on an editable diagram in a local browser.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
 ## Annotate media or a webpage
 
-Start a non-blocking image review:
+Start a review in the browser. With `--no-wait` the CLI returns a session ID and a local URL while the review continues.
 
 ```bash
 anycap annotate ./design.png --no-wait
 ```
 
-Show the returned URL to the reviewer. After they click **Done**:
+Open the returned `url` on the same machine. When the reviewer clicks **Done**, run the returned `poll_command` to retrieve the result. Use `stop_command` to close the session. Run `anycap annotate list` to find an active session again.
 
-```bash
-anycap annotate poll --session <session-id>
-anycap annotate stop --session <session-id>
-```
-
-Image, video, and audio sessions support multiple collaborators with synchronized annotations and cursors. URL/iframe mode is single-user because its screen recording is the primary feedback artifact.
-
-If the result contains a recording, analyze the narrated review:
-
-```bash
-anycap actions video-read \
-  --file .anycap/annotate/<session-id>/recording.webm \
-  --instruction "List requested changes and where they apply"
-```
+Image, video, and audio sessions support multiple collaborators with synchronized annotations and cursors. A webpage review uses a single reviewer and a tab recording. See [Review media with human feedback](/guides/human-feedback/) for the commands to read a recording or revise an annotated image.
 
 ## Draw diagrams
 
-Start an editable Mermaid-based whiteboard:
+Start an editable Mermaid whiteboard. This example uses [jq](https://jqlang.org/) to recover the session ID for later commands.
 
 ```bash
-anycap draw --init architecture.mmd --no-wait --port 18400
+anycap draw --init architecture.mmd --no-wait --port 18400 > draw-session.json
+jq -r '.url' draw-session.json
 ```
 
-Push a revised structure without restarting the session:
+Push a revised diagram while the whiteboard is open. A structural update replaces generated diagram elements and preserves hand-drawn annotations. Encode layout changes in the Mermaid source because manual positions on generated elements reset.
 
 ```bash
-anycap draw update --session <session-id> --init architecture-v2.mmd
-anycap draw poll --session <session-id>
-anycap draw stop --session <session-id>
+DRAW_ID=$(jq -er '.session' draw-session.json) &&
+  anycap draw update --session "$DRAW_ID" --init architecture-v2.mmd
 ```
 
-Structural updates replace diagram elements while preserving human-drawn annotations. Manual positions on generated diagram elements are reset, so encode layout changes in the Mermaid source.
+After the reviewer saves the board, retrieve the result and close the session.
 
-<Aside type="danger" title="Public bind requires access control">
-Annotation and Draw servers do not provide their own user authentication. If you bind to `0.0.0.0` outside a trusted LAN, place the session behind an authenticated reverse proxy, OAuth proxy, or VPN.
+```bash
+anycap draw poll --session "$DRAW_ID"
+anycap draw stop --session "$DRAW_ID"
+```
+
+<Aside type="danger" title="Protect remote sessions">
+Annotation and Draw servers bind to `127.0.0.1` by default. They do not authenticate users. Use an authenticated reverse proxy or VPN for remote access.
 </Aside>
