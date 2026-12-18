@@ -115,3 +115,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+      - name: Verify production docs SEO
+        timeout-minutes: 5
+        env:
+          DOCS_USE_DEPLOYED_ARTIFACT: "1"
+        run: |
+          for attempt in 1 2 3; do
+            echo "Checking docs.anycap.ai (attempt $attempt of 3)"
+            if make docs-production-seo; then
+              exit 0
+            fi
+            if (( attempt < 3 )); then
+              echo "Waiting 20 seconds for Cloudflare to propagate the deployment."
+              sleep 20
+            fi
+          done
+          exit 1

@@ -23,7 +23,11 @@ docs-build: ## Build the production documentation site
 docs-audit: docs-build ## Audit metadata, structured data, links, and release artifacts
 	@cd $(DOCS_DIR) && npm run audit:build
 
-docs-production-seo: docs-audit ## Verify the live Docs sitemap, canonicals, robots, and legacy redirects
+# The deploy job already has the audited docs/dist that Wrangler published.
+ifneq ($(DOCS_USE_DEPLOYED_ARTIFACT),1)
+docs-production-seo: docs-audit
+endif
+docs-production-seo: ## Verify the live Docs sitemap, canonicals, robots, and legacy redirects
 	@cd $(DOCS_DIR) && npm run verify:production-seo
 
 docs-preview: docs-audit ## Preview the production build locally
