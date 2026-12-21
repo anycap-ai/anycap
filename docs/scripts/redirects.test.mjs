@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { matchesRedirectLocation } from './redirects.mjs';
+import { isRedirectingHubLink, matchesRedirectLocation } from './redirects.mjs';
 
 const source = 'https://docs.anycap.ai/capabilities/music/';
 const destination = 'https://docs.anycap.ai/capabilities/audio/';
@@ -33,4 +33,15 @@ test('checks the full destination including origin, path, query and fragment', (
   ]) {
     assert.equal(matchesRedirectLocation(source, location, destination), false, location);
   }
+});
+
+test('flags redirects to main-site hubs without changing the Docs slash convention', () => {
+  for (const hub of ['capabilities', 'for']) {
+    const canonical = `https://anycap.ai/${hub}`;
+    assert.ok(isRedirectingHubLink(new URL(`${canonical}/`)));
+    assert.ok(isRedirectingHubLink(new URL(`${canonical}/?ref=docs#examples`)));
+    assert.ok(!isRedirectingHubLink(new URL(`${canonical}?ref=docs#examples`)));
+    assert.ok(!isRedirectingHubLink(new URL(`https://docs.anycap.ai/${hub}/`)));
+  }
+  assert.ok(!isRedirectingHubLink(new URL('https://anycap.ai/')));
 });

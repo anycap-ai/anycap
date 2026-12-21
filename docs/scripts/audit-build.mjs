@@ -1,5 +1,6 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { extname, join, relative, resolve, sep } from 'node:path';
+import { isRedirectingHubLink } from './redirects.mjs';
 import { contentDates } from './sitemap-lastmod.mjs';
 
 const dist = resolve('dist');
@@ -39,8 +40,7 @@ async function pathExists(path) {
 
 const anchors = new Map();
 
-async function internalTargetExists(href, source) {
-  const url = new URL(href, new URL(source, canonicalOrigin));
+async function internalTargetExists(url) {
   if (url.origin !== canonicalOrigin) return true;
   const pathname = decodeURIComponent(url.pathname);
   if (anchors.has(pathname)) {
@@ -132,7 +132,9 @@ for (const canonical of canonicals) {
   if (!llmsUrls.has(canonical)) errors.push(`llms.txt is missing ${canonical}`);
 }
 for (const { source, href } of links) {
-  if (!(await internalTargetExists(href, source))) errors.push(`${source}: broken internal link ${href}`);
+  const url = new URL(href, new URL(source, canonicalOrigin));
+  if (isRedirectingHubLink(url)) errors.push(`${source}: remove the trailing slash from main-site hub link ${href}`);
+  if (!(await internalTargetExists(url))) errors.push(`${source}: broken internal link ${href}`);
 }
 
 const redirects = await readFile(join(dist, '_redirects'), 'utf8');
