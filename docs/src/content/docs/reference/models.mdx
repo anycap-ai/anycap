@@ -1,9 +1,9 @@
 ---
 title: Models and Schemas
-description: Find an active AnyCap model ID, select an operation and mode, and inspect the accepted parameters before submitting a request.
+description: Choose an AnyCap model and check its CLI parameters. Compare a reference image array with a single first frame before you submit an image-to-video task.
 ---
 
-The [AnyCap model guide](https://anycap.ai/models) helps you compare models. Use the CLI to see what your server offers now. The catalog can change independently of the CLI version.
+Two models can both accept an image and still expect different arguments. Use `anycap video models <model> schema` to check the **operation**, **mode**, and **input field** together. The commands below read the catalog without uploading a file or starting a generation.
 
 ## Discover the live catalog
 
@@ -14,11 +14,11 @@ The [AnyCap model guide](https://anycap.ai/models) helps you compare models. Use
 | Speech and sound | `anycap audio models` | [Audio generation](/capabilities/audio/#audio-generation) |
 | Songs and instrumentals | `anycap music models` | [Music generation](/capabilities/audio/#music-generation) |
 
-Use the `model` string as the CLI ID. The `display_name` is a label for people. Each model lists **operations** such as `generate` or `edit` and the **modes** each operation supports.
+The [AnyCap model guide](https://anycap.ai/models) compares models by task. For the CLI, copy the `model` ID from your server's catalog. The `display_name` is a label for people. The catalog can change independently of your CLI version.
 
 ## Find a model for your input
 
-For example, list only active models with a `generate` operation that accepts an image to produce video. The filtering examples use [jq](https://jqlang.org/).
+Use [jq](https://jqlang.org/) to list active video models that support the `generate` operation in `image-to-video` mode.
 
 ```bash
 anycap video models | jq -r '
@@ -30,23 +30,54 @@ anycap video models | jq -r '
 
 ## Inspect one schema
 
-The same mode can use different inputs. These two examples show how to check for `images` or `first_frame`.
+Suppose you have `lamp.png` and want to animate it. Keep the operation and mode fixed, then compare the fields under `.schemas[].schema.model_params`. These examples were checked on the production catalog with AnyCap CLI 0.9.1 on December 29, 2026.
+
+### Reference images as an array
 
 ```bash
-anycap video models seedance-2.5 schema --mode image-to-video \
-  | jq '.schemas[].schema.model_params | keys'
-anycap video models kling-4.5-preview schema --mode image-to-video \
-  | jq '.schemas[].schema.model_params | keys'
+anycap video models seedance-2.5 schema \
+  --operation generate --mode image-to-video |
+  jq -ce '.schemas[].schema.model_params.images
+    | select(.type == "array" and .items.format == "file-or-url")
+    | {type, maxItems, itemFormat: .items.format}'
 ```
 
-For images, specify the operation as well. An upscale can share a mode with an edit while accepting different fields.
+```json
+{"type":"array","maxItems":9,"itemFormat":"file-or-url"}
+```
+
+For one image, the argument is `--param images='["./lamp.png"]'`. The limit of nine applies to this schema. Supply multiple files in one JSON array, in order.
+
+### A single first frame
 
 ```bash
+anycap video models pixverse-v7 schema \
+  --operation generate --mode image-to-video |
+  jq -ce '.schemas[].schema.model_params.first_frame
+    | select(.type == "string" and .format == "file-or-url")
+    | {type, format}'
+```
+
+```json
+{"type":"string","format":"file-or-url"}
+```
+
+Here the argument is `--param first_frame=./lamp.png`. The field accepts a single local path or URL. When you [submit the video task](/capabilities/video/), the CLI uploads a local file for you.
+
+### If a field is missing
+
+Both filters use `jq -e` so a missing field or unexpected type returns a nonzero exit status. Stop before submitting. Check that the ID still appears in your catalog, then run the same schema command without the pipe and filter. Inspect the available keys, descriptions, limits, and permitted values for that operation. If you need a particular input and cannot find it, check another model.
+
+The operation matters for images too. To see whether a mask is supported, compare [editing a selected area](/capabilities/image/#edit-a-selected-area) with [upscaling](/capabilities/image/#upscale-without-a-prompt) on the same model.
+
+```bash
+anycap image models nano-banana-3 schema --operation edit --mode image-to-image \
+  | jq '.schemas[].schema.model_params | keys'
 anycap image models nano-banana-3 schema --operation upscale --mode image-to-image \
-  | jq '.schemas[].schema.model_params'
+  | jq '.schemas[].schema.model_params | keys'
 ```
 
-Check `type`, `enum`, input limits, and the field description. For a `file-or-url` field, pass a path or URL. For a list of files, pass one JSON array. Use the parameter names from this operation when you build the command.
+In the checked catalog, `edit` listed `mask_url` and `upscale` omitted it. Leave the mask out of an upscale request.
 
 ## List all operations and modes
 
