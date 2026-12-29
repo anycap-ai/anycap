@@ -30,7 +30,7 @@ anycap search --prompt 'Basic profile as JSON for the footballer named Danilo wh
 
 Use any distinguishing context you have: nationality, position, birth year, current club, national team, World Cup squad.
 
-**Option B -- pre-scan candidates with general search** (1 credit, no crawl):
+**Option B -- pre-scan candidates with general search** (1 credit minimum, no crawl):
 
 ```bash
 anycap search --query "<PLAYER NAME> footballer profile club nationality" --no-crawl --max-results 6 \

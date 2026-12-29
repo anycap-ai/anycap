@@ -6,8 +6,8 @@ Search the web with two modes: `--query` for structured web search results, or `
 
 | I want to... | Command | Credits |
 |---|---|---|
-| Find pages about a topic | `anycap search --query "topic"` | 1 |
-| Get just URLs (no page content) | `anycap search --query "topic" --no-crawl` | 1 |
+| Find pages about a topic | `anycap search --query "topic"` | From 1 |
+| Get just URLs (no page content) | `anycap search --query "topic" --no-crawl` | From 1 |
 | Filter by recent time window | `add --time-range week` | |
 | Filter by exact date range | `add --after 2025-01-01 --before 2025-06-30` | |
 | Limit to specific domains | `add --include github.com` | |
@@ -19,6 +19,8 @@ Search the web with two modes: `--query` for structured web search results, or `
 ## General Search (--query)
 
 Returns a list of web search results with title, URL, description, and optionally full page content.
+
+General search starts at 1 credit. The charge depends on usage. Requesting several sources or fetching full pages can increase it. Check `.data.credit_cost` for the final charge. Use fewer results or `--no-crawl` to limit usage.
 
 ```bash
 anycap search --query "Go programming language"
@@ -110,13 +112,17 @@ The `published_at` field in results is reliably populated when using `--after`/`
 | `data.results[].images` | array | Image URLs when available. Width and height may appear in `image_width` and `image_height`. |
 | `data.results[].content` | string | Optional Markdown page content. Omitted when unavailable. |
 | `data.results[].published_at` | string | Publication date (reliably set with `--after`/`--before`; may be empty otherwise) |
-| `data.credit_cost` | int | Credits consumed (always 1) |
+| `data.credit_cost` | int | Final charge (minimum 1 credit) |
 
 ## Alexandria queries
 
 Use `anycap alexandria --help` for the call shape. Select one provider and one enabled tool. Pass a JSON object with that tool's exact parameter names. Access depends on the configured data source.
 
 ```bash
+anycap alexandria --provider scrapecreators --capability reddit/search-posts \
+  --options '{"query":"remote work"}' \
+  | jq '.data.result.posts[] | {title, subreddit}'
+
 anycap alexandria --provider dataforseo --capability keywords/search-volume \
   --options '{"keywords":["team workspace"],"location_code":2840,"language_code":"en"}' \
   | jq '.data.result[] | {keyword, search_volume}'
@@ -128,7 +134,9 @@ anycap alexandria --provider cloro --capability answers/chatgpt \
 
 A null search volume means the value is unavailable. Keep the provider, market and query with your results. For AI answers, the sources describe that specific response. One response cannot establish a recommendation rate. Check `.data.credit_cost` for the actual charge.
 
-For all Cloro and DataForSEO tools, the server submits one asynchronous job and polls for the result. Allow up to five minutes. The CLI waits for the final result. If a call times out, keep its request and task IDs and avoid resubmitting automatically.
+For MCP, call `anycap_web_alexandria` with the same `provider`, `capability` and `options` fields. Pass `options` as an object. For example, use `{"provider":"scrapecreators","capability":"reddit/search-posts","options":{"query":"remote work"}}`. If the provider is missing from `tools/list`, update AnyCap and reconnect the MCP client.
+
+For each Alexandria query, the server submits one asynchronous job and polls for the result. Allow up to five minutes. The CLI waits for the final result. If a call times out, keep its request and task IDs and avoid resubmitting automatically.
 
 ## Grounding Search (--prompt)
 

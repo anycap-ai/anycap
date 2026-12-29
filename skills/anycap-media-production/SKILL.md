@@ -2,7 +2,7 @@
 name: anycap-media-production
 description: "Generate and refine images, videos, and music with AnyCap, from text or reference media through final delivery. Use for media creation and editing workflows."
 metadata:
-  version: 0.9.1
+  version: 0.10.0
   website: https://anycap.ai/skills/anycap-media-production
 license: MIT
 compatibility: Requires anycap CLI binary and internet access. Works with any agent that supports shell commands.

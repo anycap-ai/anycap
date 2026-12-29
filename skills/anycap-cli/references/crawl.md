@@ -37,4 +37,4 @@ Start with a small `--max-pages` budget. The default is one page and the maximum
 
 The command waits while the server polls a single upstream job. Read `.data.pages` for the documents and `.data.completed` and `.data.total` for progress counts. The number of usable documents can differ from those counts. If the job times out, keep its request and task IDs. A second invocation starts another job and can incur another charge.
 
-Use `.data.credit_cost` to check the charge and `.request_id` to identify the call.
+Single-page reads, maps and site crawls start at 1 credit. Check `.data.credit_cost` for the final charge and `.request_id` to identify the call.

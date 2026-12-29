@@ -2,7 +2,7 @@
 name: anycap-cli
 description: "Use AnyCap CLI for media generation or analysis, web search and crawl, Drive file sharing, Page publishing, authentication, configuration, and command troubleshooting."
 metadata:
-  version: 0.9.1
+  version: 0.10.0
   website: https://anycap.ai
 license: MIT
 compatibility: Requires anycap CLI binary and internet access. Works with any agent that supports shell commands.
@@ -449,17 +449,17 @@ For social video links, reuse an available video source first, then try at most 
 **Social media lookup** -- retrieve account profiles and known content, list account content, or search supported platforms.
 Read [references/social.md](references/social.md) for supported inputs, structured results, and the fallback from a social page to video analysis.
 
-**Web search and data queries**. See [references/search.md](references/search.md) for web, news and image search, grounded answers, and Alexandria queries for AI answers and SEO data.
+**Web search and data queries**. See [references/search.md](references/search.md) for web, news and image search, grounded answers, and Alexandria queries for social posts, AI answers and SEO data.
 
 ```bash
-# General search -- list of results with full page content (1 credit)
+# General search with page content (usage-based, 1 credit minimum)
 anycap search --query "Go programming language" | jq -r '.data.results[] | "\(.title) -- \(.url)"'
 
 # LLM grounding search -- synthesized answer with citations (5 credits)
 anycap search --prompt "What is context engineering?" | jq -r '.data.content'
 ```
 
-**Page and site reading**. Use `crawl` for one page, `map` to find links, and `site-crawl` to follow links within a page budget. See [references/crawl.md](references/crawl.md) for formats, paths and depth limits.
+**Page and site reading**. Use `crawl` for one page, `map` to find links, and `site-crawl` to follow links within a page budget. Charges vary with usage. Check `.data.credit_cost` for the final charge. See [references/crawl.md](references/crawl.md) for formats, paths and depth limits.
 
 ```bash
 anycap crawl https://example.com | jq -r '.data.markdown'
@@ -530,7 +530,7 @@ Feedback is enabled by default. To disable it, run `anycap config set feedback f
 
 ```bash
 anycap feedback --type bug -m "image generate returned 500 for prompt X" --request-id <id>
-anycap feedback --type bug -m "generation returned no output" --diagnostics '{"trace_id":"trc_...","task_id":"task_...","capability":"music.generate","model":"suno-v5","stage":"validate_result","error_code":"UPSTREAM_EMPTY_RESULT"}'
+anycap feedback --type bug -m "generation returned no output" --diagnostics '{"trace_id":"trc_...","task_id":"task_...","capability":"music.generate","model":"suno-v5.5","stage":"validate_result","error_code":"UPSTREAM_EMPTY_RESULT"}'
 anycap feedback --type feature -m "support batch image generation"
 anycap feedback --type other -m "schema for model Y is missing aspect_ratio"
 ```

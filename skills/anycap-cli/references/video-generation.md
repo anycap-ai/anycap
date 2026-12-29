@@ -45,7 +45,10 @@ Models support different **modes** -- each mode represents a distinct input/outp
 | `text-to-video` | Generate video from text prompt |
 | `image-to-video` | Animate a reference image into video |
 | `first-last-frame-to-video` | Animate between a starting image and an ending image |
+| `reference-to-video` | Guide a new shot with reference images rather than a fixed first frame |
+| `multi-modal-reference` | Generate from the combination of reference inputs allowed by the mode schema |
 | `edit-video` | Edit an existing video with text instructions |
+| `extend-video` | Continue an existing video forward or backward as directed in the prompt |
 | `motion-control` | Animate a character image using motion from a reference video |
 
 Not all models support all modes. List modes for a model:
@@ -208,6 +211,17 @@ anycap video generate \
   --model <model-id> \
   --mode image-to-video \
   --param images=https://example.com/photo.jpg
+```
+
+For `image-to-video`, check whether the schema expects `first_frame` instead of `images`. For `reference-to-video`, pass one or more `images` and select the mode explicitly to distinguish it from `multi-modal-reference`.
+
+For `extend-video`, put the source first in `videos`, describe the direction and action in the prompt, and omit `aspect_ratio`. Check the mode schema for `duration` and optional references. For example:
+
+```bash
+anycap video models seedance-2.6 schema --mode extend-video
+anycap video generate --model seedance-2.6 --mode extend-video \
+  --prompt "Continue forward as the camera pulls back to show the harbor" \
+  --param videos=./harbor.mp4 --param duration=5 -o extended.mp4
 ```
 
 To edit existing footage, choose a model whose live schema exposes `edit-video`

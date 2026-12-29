@@ -188,16 +188,16 @@ anycap image upscale --model nano-banana-3 --param images=./edited.png \
 
 For custom dimensions, pass `width` and `height` together and omit `aspect_ratio` and `resolution`. Choose `format=png` with `background=transparent` for transparency. Use `format=svg` to request layers, then check the returned files because the model can return raster previews or fall back to PNG. Use `output_quality` only with `format=jpeg`. Upscaling accepts an image or an ordered array. Omit the prompt, aspect ratio, mask, and custom dimensions for this operation.
 
-#### GPT Image 2.5 and 2.6 controls
+#### GPT Image 2.6 controls
 
-For `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare`, or `gpt-image-2.6-sunburst`, inspect the live model and selected mode schema before use. Use the model IDs returned by the connected server's catalog.
+For `gpt-image-2.6-flare` or `gpt-image-2.6-sunburst`, inspect the live model and selected mode schema before use. Use the model IDs returned by the connected server's catalog.
 
 ```bash
-anycap image models gpt-image-2.5-flare schema --operation generate --mode text-to-image
+anycap image models gpt-image-2.6-flare schema --operation generate --mode text-to-image
 
 # Request two transparent WebP images with explicit output compression
 anycap image generate \
-  --model gpt-image-2.5-flare \
+  --model gpt-image-2.6-flare \
   --mode text-to-image \
   --prompt "a paper crane isolated on a transparent background" \
   --param background=transparent \
@@ -207,11 +207,11 @@ anycap image generate \
   --param output_compression=0 \
   -o paper-crane.webp
 
-anycap image models gpt-image-2.5-sunburst schema --operation generate --mode image-to-image
+anycap image models gpt-image-2.6-sunburst schema --operation generate --mode image-to-image
 
 # Local reference and mask files are both auto-uploaded
 anycap image generate \
-  --model gpt-image-2.5-sunburst \
+  --model gpt-image-2.6-sunburst \
   --mode image-to-image \
   --prompt "replace the masked area with a wooden table" \
   --param images=./photo.png \
@@ -222,7 +222,7 @@ anycap image generate \
 
 The mask applies to the first input image. Supply multiple references with the existing `images` JSON array syntax and follow the live schema's input limit. `output_compression` applies to JPEG/WebP, and an explicit `0` is preserved. Use the selected mode schema for allowed quality values, image counts, sizes, and other constraints.
 
-GPT Image 2.6 adds animated GIF output, single-SVG output (text-to-image only), `reasoning_effort` (`low`, `medium`, `high`; independent of `quality`), and an optional `markup_image_url` for image-to-image:
+GPT Image 2.6 also supports animated GIF output, single-SVG output (text-to-image only), and an optional `markup_image_url` for image-to-image. Set `reasoning_effort` to `low`, `medium`, or `high` independently of `quality`.
 
 ```bash
 # Two-frame animated GIF with low planning effort
@@ -246,7 +246,7 @@ anycap image generate \
   -o photo-revised.png
 ```
 
-`markup_image_url` must be a transparent PNG matching the first input image's dimensions; it guides the edit and is not an input image. It cannot be combined with `mask_url`. `frame_count` (2-16) and `frame_duration_ms` (20-2000) require `format=gif`. Transparent output requires PNG or WebP; GPT Image 2.6 also allows GIF, and SVG in text-to-image mode.
+`markup_image_url` must be a transparent PNG matching the first input image's dimensions; it guides the edit and is not an input image. It cannot be combined with `mask_url`. `frame_count` (2-16) and `frame_duration_ms` (20-2000) require `format=gif`. For transparent output, use PNG, WebP, GIF, or (in text-to-image mode) SVG.
 
 ### Flags
 
