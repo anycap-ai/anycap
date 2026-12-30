@@ -45,6 +45,8 @@ anycap site-crawl https://go.dev/doc/ --include-path '^/doc/' --max-pages 5
 
 For an answer with citations, use `anycap search --prompt` with a question. For keyword data or AI answers from a specific provider, inspect `anycap alexandria --help`. Check the [search reference](https://github.com/anycap-ai/anycap/blob/main/skills/anycap-cli/references/search.md) for supported filters and response fields.
 
+For public posts, comments, replies, Reels and shop data, use the [ScrapeCreators guide](https://github.com/anycap-ai/anycap/blob/main/skills/anycap-cli/references/scrapecreators.md). It covers CLI and MCP requests, pagination and partial Facebook Reels results.
+
 For competitor comparisons and site audits, use the [SEO Research skill](https://github.com/anycap-ai/anycap/blob/main/skills/anycap-seo-research/SKILL.md). It can also analyze saved Alexandria responses offline.
 
 ## Find a model and inspect its inputs

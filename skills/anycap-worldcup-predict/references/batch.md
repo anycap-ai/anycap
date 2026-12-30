@@ -11,7 +11,7 @@ One structured grounding call per player. Do **not** crawl every search result -
 If you already have the names, skip to Step 2. To fetch a national-team squad:
 
 ```bash
-anycap search --prompt 'List the full <COUNTRY> 2026 World Cup squad as a JSON array of player names. Only the JSON.' \
+anycap search --prompt 'List the full <COUNTRY> squad for the <YEAR> World Cup as a JSON array of player names. Only the JSON.' \
   | jq -r '.data.content'
 ```
 

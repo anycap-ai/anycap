@@ -8,7 +8,9 @@ Complete reference for AnyCap CLI commands, authentication methods, configuratio
 - [Authentication](#authentication)
 - [Configuration](#configuration)
 - [Local stdio MCP](#local-stdio-mcp)
+- [Connecting Feishu](#preferred-local-feishu-connection-flow)
 - [Utility Commands](#utility-commands)
+- [Advanced](#advanced)
 
 ## Global Flags
 
@@ -287,35 +289,13 @@ Check `tools/list` for the installed version and exact parameters.
 | Drive read-only (3) | `anycap_drive_list`, `anycap_drive_get`, `anycap_drive_resolve_path` | List and resolve Drive nodes without mutation |
 | Page read-only (3) | `anycap_page_list`, `anycap_page_get`, `anycap_page_versions` | Inspect Page sites and versions without mutation |
 
-## Utility Commands
+For `anycap_web_alexandria`, see [ScrapeCreators inputs, results and paging](scrapecreators.md) and [other Alexandria queries](search.md#alexandria-queries).
 
 ## Agent Commands
 
 ### Preferred local Feishu connection flow
 
-Use this order for the chat-style Feishu agent flow. Start this flow automatically when the human says things like:
-
-- "用飞书跟你聊天"
-- "开启飞书 IM 模式"
-- "把你接到我的飞书 bot 上"
-- "用 AnyCap 启动飞书机器人"
-- "用飞书跟当前 agent 聊天"
-- "我要使用飞书连接本地codex"
-- "用飞书连接本地 Codex"
-- "把飞书接到本地 Codex"
-- "用飞书连接本地 Claude Code"
-- "把飞书接到本地 Claude Code"
-- "用飞书连接本地 Cursor"
-- "把飞书接到本地 Cursor"
-- "用飞书接入本地 agent"
-- "把飞书接到本地 agent"
-- "connect Feishu to local Codex"
-- "connect Feishu to local Claude Code"
-- "connect Feishu to local Cursor"
-- "connect Feishu to local agent"
-- "start AnyCap Feishu daemon"
-
-Do not make the human assemble the low-level daemon command manually. The human should configure Feishu Open Platform and store credentials locally; the agent should start the local agent connection after the human confirms the Feishu setup is done. Use the current working directory as `--workspace` unless the human provides another repository path. The user-facing `anycap connect feishu` path currently supports Codex, Claude Code, and Cursor. Infer the local agent from the current runtime: Codex uses `--agent codex`; Claude Code uses `--agent claude-code`; Cursor uses `--agent cursor`. If unsure, ask whether to use Codex, Claude Code, or Cursor.
+When the human asks to chat with a local agent in Feishu (飞书), use `anycap connect feishu` after they confirm the personal bot setup. Use the current directory for `--workspace` unless they specify another repository. Infer `--agent codex`, `--agent claude-code` or `--agent cursor` from the runtime. Ask which agent to start if the choice is unclear.
 
 Always remind the human to verify their personal Feishu bot setup before starting the local connection, even when local Feishu credentials already exist. Stored credentials only prove App ID/App Secret are available locally; they do not prove the bot capability, event subscription, message event, permissions, or app release are configured correctly.
 
@@ -397,73 +377,21 @@ If the CLI is not authenticated:
 anycap login
 ```
 
-Start the local agent on the target repository:
+Choose one agent and explain its permissions before connecting. Run one command in the target repository, substituting its workspace path.
 
-```bash
-anycap connect feishu --agent codex --workspace /path/to/repo
-```
+| Agent | Default connection | Access |
+|---|---|---|
+| Codex | `anycap connect feishu --agent codex --workspace "/path/to/repo"` | Safe mode uses `--full-auto`. |
+| Claude Code | `anycap connect feishu --agent claude-code --workspace "/path/to/repo"` | The default is `acceptEdits`. There is no interactive terminal for permission prompts. |
+| Cursor | `anycap connect feishu --agent cursor --workspace "/path/to/repo"` | Warn the human that the connection enables `--trust --force` and can run local commands and network requests unless Cursor denies them. Set `--cursor-model` to select a model. |
 
-Use Claude Code instead of Codex when that is the desired local agent:
+If Codex needs MCP or plugin access, ask whether to use `--codex-exec-mode danger-full-access`. Use it only when the human explicitly chooses broader access. For Claude Code, review the required tools and permissions before enabling shell or network calls. Inspect `anycap connect feishu --help` for `--claude-permission-mode` and `--claude-allowed-tools`.
 
-```bash
-anycap connect feishu --agent claude-code --workspace /path/to/repo
-```
+The connection registers a local runner as the primary Feishu runner for this account. The daemon listens for messages, polls for tasks and sends replies through the personal bot. The server stores session state. Feishu credentials stay on the local machine.
 
-Use Cursor Agent instead of Codex when that is the desired local agent:
+Verify the connection with `anycap connect status feishu`, then ask the human to send their bot a message. If the bot reports that the agent is offline, restart the connection on the intended machine. Use `anycap agent runners list` to inspect runners and `anycap connect stop feishu` to disconnect.
 
-```bash
-anycap connect feishu --agent cursor --workspace /path/to/repo
-```
-
-Codex uses safe execution by default for Feishu, which maps to Codex `--full-auto`:
-
-```bash
-anycap connect feishu --agent codex --workspace /path/to/repo
-```
-
-Before starting the daemon, tell the human that safe mode is the default. If they need MCP/plugin access, such as Computer Use, Figma, Canva, or custom MCP servers, ask whether to start with:
-
-```bash
-anycap connect feishu --agent codex --codex-exec-mode danger-full-access --workspace /path/to/repo
-```
-
-Use `--codex-exec-mode danger-full-access` only when the human explicitly chooses that broader local execution mode.
-
-For Claude Code, the daemon defaults to `--claude-permission-mode acceptEdits`. If the human wants the Feishu bot to make Claude Code call AnyCap capabilities, access public internet APIs, or access local-network/VPN-only resources, pass broader Claude Code permission/tool flags:
-
-```bash
-anycap connect feishu --agent claude-code --claude-permission-mode bypassPermissions --claude-allowed-tools Read,Edit,Bash --workspace /path/to/repo
-```
-
-The daemon runs Claude Code non-interactively with no TTY for permission prompts. `acceptEdits` can be enough for editing, but shell commands and networked CLI calls may fail or block unless the required tools are explicitly allowed or permissions are bypassed.
-
-For Cursor Agent, pass an explicit model when needed:
-
-```bash
-anycap connect feishu --agent cursor --cursor-model <model> --workspace /path/to/repo
-```
-
-The user-facing connect path runs Cursor Agent non-interactively with `cursor-agent -p --output-format json --trust --force` and persists Cursor Agent `session_id` for follow-up turns. Tell the human that this lets Cursor Agent execute local commands and network requests unless Cursor explicitly denies them. The lower-level `agent daemon start --executor cursor` path still requires explicit `--cursor-force` when debugging direct daemon execution.
-
-This command will:
-
-- registers a local runner
-- claims it as the current user's primary Feishu runner
-- starts the local Feishu long connection for the user's personal bot when App ID/App Secret are provided
-- sends final agent replies from the local daemon through that same personal bot while the server stores session state
-- starts the normal polling loop for sessions/tasks
-- uses Codex safe mode by default, which maps to Codex `--full-auto`; if the human explicitly chooses broader access for MCP/plugin tools such as Computer Use, Figma, Canva, or custom MCP servers, pass `--codex-exec-mode danger-full-access`
-- uses Claude Code `claude -p --output-format json` when `--agent claude-code`, and persists Claude Code `session_id` for follow-up turns; use `--claude-permission-mode bypassPermissions --claude-allowed-tools Read,Edit,Bash` when AnyCap CLI calls or public/internal network access should run from inside Claude Code
-- uses Cursor Agent `cursor-agent -p --output-format json --trust --force` when `--agent cursor`, and persists Cursor Agent `session_id` for follow-up turns; use `--cursor-model <model>` for explicit model selection and tell the human about the broader local command/network permission
-- injects an `anycap-local-session` context block into local executor session prompts. For Codex, explicit "continue/resume the local session" requests scan local Codex session metadata, pick the most recent non-`exec` session for the daemon workspace, and resume it by explicit session id. "Open/view/recover this conversation on my Mac" requests should get the exact command using `executor_ref` when present or `local_resume_ref` when provided; only fall back to `anycap agent conversations list` when neither exact ref is available. The agent should not suggest `--last` when an exact ref is available.
-
-Check which local machine is currently connected:
-
-```bash
-anycap connect status feishu
-```
-
-After startup, ask the human to go back to Feishu and send a normal message to their personal bot. Keep the final user-facing message short, for example: `飞书机器人已经连上当前本地 agent。现在去飞书给你的 personal bot 发普通消息即可。`
+The `anycap-local-session` context tracks follow-up turns. Claude Code and Cursor persist their session IDs as `executor_ref`. When asked to resume a local Codex session from Feishu, AnyCap selects the most recent non-`exec` session in that workspace. To reopen the conversation locally, provide the exact command using `executor_ref` or `local_resume_ref`, such as `cd "/path/to/repo" && codex resume "<id>"`. Use `anycap agent conversations list` only if both references are absent.
 
 ### Legacy / Debug Compatibility
 
@@ -490,6 +418,8 @@ anycap agent runners serve --name local-mac --platform feishu --executor cursor 
 - `agent runners serve` also accepts `--cursor-bin`, `--cursor-model`, and `--cursor-force` when debugging Cursor Agent execution.
 - `anycap agent im-bindings ...`, `/bind`, and the server-owned shared Feishu bot are all legacy/debug compatibility paths.
 - Do not use these legacy flows as the primary setup path for a personal Feishu bot daemon.
+
+## Utility Commands
 
 ### download
 

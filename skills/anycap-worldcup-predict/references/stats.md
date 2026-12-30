@@ -5,11 +5,11 @@ Extend a basic profile with performance numbers. Stats are less stable than biog
 ## Grounding stats query
 
 ```bash
-anycap search --prompt 'Career stats summary for footballer <PLAYER NAME>, return JSON with fields: senior_career_appearances, senior_career_goals, national_caps, national_goals, worldcup_2026_appearances, worldcup_2026_goals. Numbers only, JSON only.' \
+anycap search --prompt 'Return career totals and stats for the <YEAR> World Cup for footballer <PLAYER NAME>. Use JSON fields senior_career_appearances, senior_career_goals, national_caps, national_goals, worldcup_appearances, worldcup_goals. Numbers only, JSON only.' \
   | jq -r '.data.content'
 ```
 
-Returns (example, verified shape):
+Example for the requested tournament year
 
 ```json
 {
@@ -17,8 +17,8 @@ Returns (example, verified shape):
   "senior_career_goals": 72,
   "national_caps": 49,
   "national_goals": 7,
-  "worldcup_2026_appearances": 1,
-  "worldcup_2026_goals": 1
+  "worldcup_appearances": 1,
+  "worldcup_goals": 1
 }
 ```
 

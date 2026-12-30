@@ -4,6 +4,11 @@ Use `anycap social --help` and each subcommand's `--help` to check the installed
 CLI's supported operations and platforms. This interface retrieves structured
 profile/content data; it does not publish posts or download media files.
 
+For other platforms, comment threads, Reels pagination or TikTok Shop, use
+[ScrapeCreators via Alexandria](scrapecreators.md). Those responses use
+`.data.result`. Check [Facebook Reels coverage](scrapecreators.md#detect-a-partial-reels-result)
+before describing a profile's history. Each lookup can incur a separate charge.
+
 ## Read a known content URL
 
 ```bash
@@ -19,9 +24,9 @@ and arbitrary website URLs are not content inputs.
 ## Read an account and its available content
 
 ```bash
-anycap social profile --platform instagram --username <username>
-anycap social list --platform instagram --username <username>
-anycap social list --platform instagram --username <username> --type reel
+anycap social profile --platform instagram --username "<username>"
+anycap social list --platform instagram --username "<username>"
+anycap social list --platform instagram --username "<username>" --type reel
 ```
 
 Use a username, optionally prefixed with `@`, not a profile URL. The default list
@@ -32,7 +37,7 @@ count. There is no automatic detail lookup for each list item.
 ## Twitter/X profiles, posts, and search
 
 ```bash
-anycap social profile --platform twitter --username <username>
+anycap social profile --platform twitter --username "<username>"
 anycap social list --platform twitter --user-id "<platform-id-from-profile>"
 anycap social search --platform twitter --query "from:<username>"
 ```

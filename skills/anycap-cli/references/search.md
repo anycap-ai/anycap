@@ -12,7 +12,7 @@ Search the web with two modes: `--query` for structured web search results, or `
 | Filter by exact date range | `add --after 2025-01-01 --before 2025-06-30` | |
 | Limit to specific domains | `add --include github.com` | |
 | Get a synthesized answer | `anycap search --prompt "question?"` | 5 |
-| Read a specific known URL | `anycap crawl <url>` (see crawl.md) | 1 |
+| Read a specific known URL | `anycap crawl "<url>"` (see [crawl.md](crawl.md)) | From 1 |
 
 **Use exactly one of `--query` or `--prompt`.** Passing both is an error. Passing neither shows usage help.
 
@@ -118,11 +118,9 @@ The `published_at` field in results is reliably populated when using `--after`/`
 
 Use `anycap alexandria --help` for the call shape. Select one provider and one enabled tool. Pass a JSON object with that tool's exact parameter names. Access depends on the configured data source.
 
-```bash
-anycap alexandria --provider scrapecreators --capability reddit/search-posts \
-  --options '{"query":"remote work"}' \
-  | jq '.data.result.posts[] | {title, subreddit}'
+For `--provider scrapecreators`, see the [ScrapeCreators guide](scrapecreators.md) for a working `reddit/search-posts` example and all supported inputs, results and limits. In particular, [Facebook profile Reels](scrapecreators.md#detect-a-partial-reels-result) can return a partial set from recent posts.
 
+```bash
 anycap alexandria --provider dataforseo --capability keywords/search-volume \
   --options '{"keywords":["team workspace"],"location_code":2840,"language_code":"en"}' \
   | jq '.data.result[] | {keyword, search_volume}'
@@ -134,7 +132,7 @@ anycap alexandria --provider cloro --capability answers/chatgpt \
 
 A null search volume means the value is unavailable. Keep the provider, market and query with your results. For AI answers, the sources describe that specific response. One response cannot establish a recommendation rate. Check `.data.credit_cost` for the actual charge.
 
-For MCP, call `anycap_web_alexandria` with the same `provider`, `capability` and `options` fields. Pass `options` as an object. For example, use `{"provider":"scrapecreators","capability":"reddit/search-posts","options":{"query":"remote work"}}`. If the provider is missing from `tools/list`, update AnyCap and reconnect the MCP client.
+For MCP, call `anycap_web_alexandria` with the same `provider`, `capability` and `options` fields. Pass `options` as an object. See the [MCP example](scrapecreators.md#make-a-request).
 
 For each Alexandria query, the server submits one asynchronous job and polls for the result. Allow up to five minutes. The CLI waits for the final result. If a call times out, keep its request and task IDs and avoid resubmitting automatically.
 

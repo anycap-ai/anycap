@@ -94,7 +94,7 @@ Caveats:
 
 ## Folding history into matchup intel
 
-When sizing up Team A vs Team B (see [batch.md](references/batch.md)):
+Use the [squad workflow](batch.md) for each team before comparing their records.
 
 1. Build both squads (profiles + form/stats).
 2. Add each team's tournament history and recent World Cup runs (group + knockout above).
